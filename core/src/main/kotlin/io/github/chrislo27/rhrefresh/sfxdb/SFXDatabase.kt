@@ -267,10 +267,12 @@ object SFXDatabase : Disposable {
 
             val cues = objectList.filterIsInstance<Cue>()
             val errors = mutableListOf<String>()
-            cues.forEach {
+            objectList.forEach {
                 if(it.cuePickerBehavior == CuePickerBehavior.hide){
                     it.hidden = true
                 }
+            }
+            cues.forEach {
                 if (it.introSoundCue != null) {
                     if (it.introSound == it.id) {
                         errors += "Recursive intro sound ID for ${it.id}"
