@@ -850,7 +850,12 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         val mouseVector = mouseVector
 
         horizontalScale = MathUtils.lerp(horizontalScale, targetHorizontalScale, Gdx.graphics.deltaTime * 16)
+
+        val oldViewportWidth = camera.viewportWidth
         camera.viewportWidth = (RHREfresh.WIDTH / ENTITY_WIDTH) * horizontalScale
+        camera.position.x = mouseVector.x + (camera.position.x - mouseVector.x) * camera.viewportWidth / oldViewportWidth
+
+
 
         subbeatSection.enabled = false
 
