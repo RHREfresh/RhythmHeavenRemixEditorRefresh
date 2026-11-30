@@ -2098,7 +2098,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 
         // scrolling should resize, unless you have a selection, unless its playing
         if (control && amountX == 0f && (selection.isEmpty() || remix.playState != STOPPED)) {
-            targetHorizontalScale = (targetHorizontalScale * 1.104089514.pow(amountScrolled.toDouble()).toFloat()).coerceIn(0.25f, 4f)
+            targetHorizontalScale = (targetHorizontalScale * 1.1.pow(amountScrolled.toDouble()).toFloat()).coerceIn(0.25f, 4f)
             return true
         }
 
