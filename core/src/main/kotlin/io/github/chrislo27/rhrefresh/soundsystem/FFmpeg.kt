@@ -687,6 +687,11 @@ object FFmpeg {
             entity.filterList += "atrim=end=${blockEnd-blockStart}"
         }
 
+        //This handles volume.
+        if(entity.cue.volume != 1f){
+            entity.filterList+= "volume=${entity.cue.volume}"
+        }
+
         if(!isEndingSound){
             entity.delay = position
         } else{

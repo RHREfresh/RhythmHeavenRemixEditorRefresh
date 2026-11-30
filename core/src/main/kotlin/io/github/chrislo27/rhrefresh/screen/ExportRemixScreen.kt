@@ -379,134 +379,15 @@ class ExportRemixScreen(main: RHREfreshApplication)
         } else {
             Toolboks.LOGGER.warn("Export SFX (success=$success) not found")
         }
-            if (playSuccessDing) {
-                folderFile = file
-                folderButton.visible = true
-            }
+        if (playSuccessDing) {
+            folderFile = file
+            folderButton.visible = true
+        }
 
 
-            if (!playSuccessDing) {
-                stage.backButton.enabled = false
-            }
-//        }
-//
-//        try {
-//            // prep triggers
-//            val startMs = min(remix.musicStartSec.toDouble(), remix.tempos.beatsToSeconds(remix.entities.minByOrNull { it.getLowerUpdateableBound() }?.getLowerUpdateableBound() ?: 0.0f).toDouble()).toFloat() * 1000.0
-//            val endMs = endSeconds * 1000.0
-//            val durationMs = endMs - startMs
-//
-//            // reset things
-//            remix.playbackStart = remix.tempos.secondsToBeats(startMs.toFloat() / 1000f)
-//            remix.playState = PlayState.PLAYING
-//            remix.playState = PlayState.STOPPED
-//            remix.speedMultiplier = 1f
-//
-//            // music trigger
-//            if (remix.music != null) {
-//                val music = MiniAudioMusic((remix.music!!.music as MiniAudioMusic).audio)
-//                music.stop()
-//
-//                val musicStartMs = (remix.musicStartSec * 1000) - startMs
-//
-////                context.out.addDependent(DelayTrigger(context, musicStartMs, addBead {
-////                    music.also(MiniAudioMusic::play)
-////                }))
-//
-//                // volumes
-//                context.out.addDependent(Clock(context, 10f).apply {
-//                    addMessageListener(addBead {
-//                        music.setVolume(remix.musicVolumes.volumeAt(remix.beat))
-//                        // Music distort
-////                        val inDistortion = remix.entities.any { it is MusicDistortEntity && remix.beat in it.bounds.x..it.bounds.maxX }
-////                        val currentlyDistorted = music.player.doBandpass
-////                        if (inDistortion != currentlyDistorted) {
-////                            music.player.doBandpass = inDistortion
-////                        }
-//                    })
-//                })
-//            }
-//
-//            if (startSeconds * 1000 <= startMs) {
-//                context.out.addDependent(recorder)
-//            } else {
-//                // Start recording at a certain time
-//                context.out.addDependent(DelayTrigger(context, startSeconds * 1000 - startMs, addBead {
-//                    context.out.addDependent(recorder)
-//                }))
-//            }
-//
-//            // SFX timing
-//            // The clock resolution will change depending on the tempo in the remix at any point in time
-//            // The theoretical coarsest resolution should be 1/32 beats per clock cycle (0.03125) (based on snap divisions)
-//            // But, to be safe, the coarsest ideal resolution will be 1/50 beats per clock cycle
-//            // The computed ms interval value should be between 0.1 and 10 ms to ensure precision
-//            val clockTimerControl: UGen = object : UGen(context, 1) {
-//                override fun calculateBuffer() {
-//                    // NO-OP
-//                }
-//
-//                override fun setValue(value: Float) {
-//                    // NO-OP, always computed
-//                }
-//
-//                override fun getValueDouble(): Double {
-//                    // To compute:
-//                    // Find out how many ms are in a beat, based on the tempo.
-//                    val tempo = remix.tempos.tempoAtSeconds(remix.seconds)
-//                    val msPerBeat = (1.0 / tempo) * 60_000
-//                    // Target resolution is 1/50 beats per cycle, so divide by 50
-//                    return (msPerBeat / 50.0).coerceIn(0.1, 10.0)
-//                    // In theory, the 0.1 ms threshold will not be met. The maximum BPM is 600, which results in a timing of 2 ms.
-//                }
-//
-//                override fun getValue(i: Int, j: Int): Float {
-//                    return getValueDouble(i, j).toFloat()
-//                }
-//
-//                override fun getValue(): Float {
-//                    return valueDouble.toFloat()
-//                }
-//
-//                override fun getValueDouble(i: Int, j: Int): Double {
-//                    return valueDouble
-//                }
-//            }
-//            context.out.addDependent(Clock(context, clockTimerControl).apply {
-//                addMessageListener(addBead {
-//                    remix.seconds = (context.time + startMs).toFloat() / 1000.0f
-//                    remix.entities.forEach {
-//                        remix.entityUpdate(it)
-//                    }
-//                })
-//            })
-//            // Update labels at 60 fps
-//            context.out.addDependent(Clock(context, 1000f / 60).apply {
-//                addMessageListener(addBead {
-//                    val percent = (context.time / (endMs - startMs) * 100).roundToLong().coerceIn(0, 100).toInt()
-//                    updateProgress("pcm", percent, 1)
-//                })
-//            })
-//
-//            // scale gain
-//            context.out.gain = 0.5f
-//
-//            // run!
-//            context.out.pause(false)
-//            context.runForNMillisecondsNonRealTime(durationMs.coerceAtLeast(1.0))
-//        } catch (e: Exception) {
-//            e.printStackTrace()
-//            finalize(false)
-//            throw e
-//        }
-//
-//        try {
-//            finalize(true)
-//        } catch (e: Exception) {
-//            e.printStackTrace()
-//            finalize(false)
-//            throw e
-//        }
+        if (!playSuccessDing) {
+            stage.backButton.enabled = false
+        }
     }
     
     @Synchronized
