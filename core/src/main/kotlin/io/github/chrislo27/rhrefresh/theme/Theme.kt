@@ -114,8 +114,12 @@ open class Theme : Disposable {
         var cue: Color = Color(0.85f, 0.85f, 0.85f, 1f)
         @HexColor
         var pattern: Color = Color(0.85f, 0.85f, 1f, 1f)
+
+        // For the sake of not confusing the end user multicues just reuse the color of patterns
         @HexColor
-        var multiCue: Color = Color(0.85f, 1f, 0.85f, 1f)
+        var multiCue: Color = Color(0.85f, 0.85f, 1f, 1f)
+        //var multiCue: Color = Color(0.85f, 1f, 0.85f, 1f)
+
         @HexColor
         var special: Color = Color(1f, 212f / 255f, 186f / 255f, 1f)
         @HexColor
