@@ -371,11 +371,14 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         }
     }
 
+    fun toScaleXBase(float: Float): Float =
+        (float / RHREfresh.WIDTH) * baseViewportWidth
+
     fun toScaleX(float: Float): Float =
-            (float / RHREfresh.WIDTH) * camera.viewportWidth
+        (float / RHREfresh.WIDTH) * camera.viewportWidth
 
     fun toScaleY(float: Float): Float =
-            (float / RHREfresh.HEIGHT) * camera.viewportHeight
+        (float / RHREfresh.HEIGHT) * camera.viewportHeight
 
     private fun setSubbeatSectionToMouse() {
         subbeatSection.enabled = true
@@ -384,8 +387,8 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
     }
 
     fun getBeatRange(): IntRange =
-            ((camera.position.x - camera.viewportWidth / 2 * camera.zoom) / toScaleX(
-                    ENTITY_WIDTH)).roundToInt() - 4..(((camera.position.x + camera.viewportWidth / 2 * camera.zoom) / toScaleX(ENTITY_WIDTH)).roundToInt() + 4)
+            ((camera.position.x - camera.viewportWidth / 2 * camera.zoom) / toScaleXBase(
+                    ENTITY_WIDTH)).roundToInt() - 4..(((camera.position.x + camera.viewportWidth / 2 * camera.zoom) / toScaleXBase(ENTITY_WIDTH)).roundToInt() + 4)
 
     fun getStretchRegionForStretchable(beat: Float, entity: Entity): StretchRegion {
         if (entity !is IStretchable)
@@ -430,7 +433,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
     /**
      * Pre-stage renderWithGlass.
      */
-    fun render(updateDelta: Boolean, otherUI: Boolean, noGlassEffect: Boolean, disableThemeUsesMenu: Boolean = false) {
+    fun render(updateDelta: Boolean, otherUI: Boolean, noGlassEffect: Boolean, disableThemeUsesMenu: Boolean = false, renderWaveformInPreview: Boolean = true) {
         // We set the icon size depending on the window size
         Gdx.graphics.width
 
@@ -588,11 +591,11 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 //        }
 
         // waveform
-        if (ViewType.WAVEFORM in views && otherUI)
+        if (ViewType.WAVEFORM in views && (otherUI || renderWaveformInPreview))
         {
             if (main.settings.waveformType == WaveformType.WAVEFORM_STATIC)
             {
-                this.renderWaveform(batch)
+                this.renderWaveform(batch, horizontalScale)
             } else if (remix.playState == PLAYING) {
                 this.renderLiveWaveform(batch, oldCameraX, oldCameraY, adjustedCameraX, adjustedCameraY)
             }
@@ -845,6 +848,9 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         val accelerateCamera = shift xor control
         val cameraDelta = toScaleX(ENTITY_WIDTH * 5 * Gdx.graphics.deltaTime * if (accelerateCamera) 5 else 1)
         val mouseVector = mouseVector
+
+        horizontalScale = MathUtils.lerp(horizontalScale, targetHorizontalScale, Gdx.graphics.deltaTime * 16)
+        camera.viewportWidth = (RHREfresh.WIDTH / ENTITY_WIDTH) * horizontalScale
 
         subbeatSection.enabled = false
 
@@ -1559,7 +1565,16 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         val isCopying = isDraggingButtonDown && alt
         val isResponsing = isDraggingButtonDown && alt && (control || shift)
 
-        if (clickOccupation != ClickOccupation.None || remix.playState != STOPPED)
+        if (clickOccupation != ClickOccupation.None)
+            return false
+
+        // reset horizontal scaling
+        if (control && button == Input.Buttons.MIDDLE) {
+            targetHorizontalScale = 1f
+            return true
+        }
+
+        if (remix.playState != STOPPED)
             return false
 
         if (stage.centreAreaStage.isMouseOver() && stage.playalongStage.visible) {
@@ -2068,15 +2083,24 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
     }
 
     override fun scrolled(amountX: Float, amountY:  Float): Boolean {
-        if (remix.playState != STOPPED) {
-            return false
-        }
+
 
         val amountScrolled = if (amountX!= 0f) {ceil(amountX).toInt()} else {ceil(amountY).toInt()}
         val selection = selection
         val tool = currentTool
         val control = Gdx.input.isControlDown()
         val shift = Gdx.input.isShiftDown()
+
+        // scrolling should resize, unless you have a selection, unless its playing
+        if (control && amountX == 0f && (selection.isEmpty() || remix.playState != STOPPED)) {
+            targetHorizontalScale = (targetHorizontalScale * 1.1.pow(amountScrolled.toDouble()).toFloat()).coerceIn(0.25f, 4f)
+            return true
+        }
+
+        if (remix.playState != STOPPED) {
+            return false
+        }
+
         if (tool == Tool.SELECTION && selection.isNotEmpty() && !shift) {
             when (scrollMode) {
                 Editor.ScrollMode.PITCH -> {
@@ -2237,8 +2261,14 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         stage.dispose()
     }
 
+    var horizontalScale = 1.0f
+    private var targetHorizontalScale = 1.0f
+
+    private val baseViewportWidth =
+        RHREfresh.WIDTH / ENTITY_WIDTH
+
     private fun resizeCameraToEntityScale(camera: OrthographicCamera) {
-        camera.viewportWidth = RHREfresh.WIDTH / ENTITY_WIDTH
+        camera.viewportWidth = baseViewportWidth * horizontalScale
         camera.viewportHeight = RHREfresh.HEIGHT / ENTITY_HEIGHT
         camera.update()
     }
@@ -2277,8 +2307,12 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
             append(", ")
             append(THREE_DECIMAL_PLACES_FORMATTER.format(camera.zoom))
             append(" zoom]\n")
-            append("  Pan: ")
-            append(cameraPan)
+            append("  Scale: ")
+            //append(cameraPan) // Im not sure what this is, its always null
+            //append(", ")
+            append(THREE_DECIMAL_PLACES_FORMATTER.format(horizontalScale))
+            append(", ")
+            append(THREE_DECIMAL_PLACES_FORMATTER.format(targetHorizontalScale))
             append("\n")
     
             append("SoundCache: ")

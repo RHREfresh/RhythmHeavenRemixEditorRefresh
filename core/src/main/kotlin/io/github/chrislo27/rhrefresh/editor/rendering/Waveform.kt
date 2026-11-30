@@ -165,10 +165,9 @@ class Waveform(val sample: Sample)
     }
 }
 
-fun Editor.renderWaveform(batch: SpriteBatch)
+fun Editor.renderWaveform(batch: SpriteBatch, horizontalScale: Float = 1f)
 {
-    // resolution of the bar is halved here
-    val resolution = Gdx.graphics.width * 0.15f / 2 / camera.zoom
+    val resolution = Gdx.graphics.width * 0.15f / horizontalScale / camera.zoom
 
     val audioSample = remix.music?.music?.audio?.sample ?: return
 
