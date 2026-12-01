@@ -356,14 +356,16 @@ object FFmpeg {
                     entity.delay = (remix.tempos.beatsToSeconds(entity.cue.bounds.x)*1000) - (entity.cue.datamodel.earliness*1000)
                     filterAmount ++
                     if(entity.cue.datamodel.introSoundCue != null){
-                        generateExportSingleCueFilter(entity, entity.cue.datamodel.introSoundCue, soundList, remix)
-                        currentCueStack.add(entity)
-                        filterAmount += entity.filterList.size+1
+                        val startEntity = FFmpegCueEntity(entity.cue)
+                        generateExportSingleCueFilter(startEntity, entity.cue.datamodel.introSoundCue, soundList, remix)
+                        currentCueStack.add(startEntity)
+                        filterAmount += startEntity.filterList.size+1
                     }
                     if(entity.cue.datamodel.endingSoundCue != null){
-                        generateExportSingleCueFilter(entity, entity.cue.datamodel.endingSoundCue, soundList, remix, true)
-                        currentCueStack.add(entity)
-                        filterAmount += entity.filterList.size+1
+                        val endEntity = FFmpegCueEntity(entity.cue)
+                        generateExportSingleCueFilter(endEntity, entity.cue.datamodel.endingSoundCue, soundList, remix, true)
+                        currentCueStack.add(endEntity)
+                        filterAmount += endEntity.filterList.size+1
                     }
                 } else{
                     generateExportSingleCueFilter(entity, soundList, remix)
@@ -371,14 +373,16 @@ object FFmpeg {
                     // We're adding one to account for the delay/trim filter, who isn't in the filter list
                     filterAmount += entity.filterList.size+1
                     if(entity.cue.datamodel.introSoundCue != null){
-                        generateExportSingleCueFilter(entity, entity.cue.datamodel.introSoundCue, soundList, remix)
-                        currentCueStack.add(entity)
-                        filterAmount += entity.filterList.size+1
+                        val startEntity = FFmpegCueEntity(entity.cue)
+                        generateExportSingleCueFilter(startEntity, entity.cue.datamodel.introSoundCue, soundList, remix)
+                        currentCueStack.add(startEntity)
+                        filterAmount += startEntity.filterList.size+1
                     }
                     if(entity.cue.datamodel.endingSoundCue != null){
-                        generateExportSingleCueFilter(entity, entity.cue.datamodel.endingSoundCue, soundList, remix, true)
-                        currentCueStack.add(entity)
-                        filterAmount += entity.filterList.size+1
+                        val endEntity = FFmpegCueEntity(entity.cue)
+                        generateExportSingleCueFilter(endEntity, entity.cue.datamodel.endingSoundCue, soundList, remix, true)
+                        currentCueStack.add(endEntity)
+                        filterAmount += endEntity.filterList.size+1
                     }
                 }
             }
