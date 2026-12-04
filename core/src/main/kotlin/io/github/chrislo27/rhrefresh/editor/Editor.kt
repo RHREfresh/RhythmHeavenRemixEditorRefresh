@@ -386,9 +386,25 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         subbeatSection.end = subbeatSection.start
     }
 
-    fun getBeatRange(): IntRange =
-            ((camera.position.x - camera.viewportWidth / 2 * camera.zoom) / toScaleXBase(
-                    ENTITY_WIDTH)).roundToInt() - 4..(((camera.position.x + camera.viewportWidth / 2 * camera.zoom) / toScaleXBase(ENTITY_WIDTH)).roundToInt() + 4)
+    fun getBeatRange(): IntRange {
+        if (camera.viewportWidth <= 0f ||
+            camera.zoom <= 0f ||
+            !camera.position.x.isFinite())
+        {
+            return 0..0
+        }
+
+        val scale = toScaleXBase(ENTITY_WIDTH)
+
+        if (scale <= 0f || !scale.isFinite()) {
+            return 0..0
+        }
+
+        val left = ((camera.position.x - camera.viewportWidth / 2f * camera.zoom) / scale).roundToInt() - 4
+        val right = ((camera.position.x + camera.viewportWidth / 2f * camera.zoom) / scale).roundToInt() + 4
+
+        return left..right
+    }
 
     fun getStretchRegionForStretchable(beat: Float, entity: Entity): StretchRegion {
         if (entity !is IStretchable)
@@ -853,8 +869,10 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 
         val oldViewportWidth = camera.viewportWidth
         camera.viewportWidth = (RHREfresh.WIDTH / ENTITY_WIDTH) * horizontalScale
-        camera.position.x = mouseVector.x + (camera.position.x - mouseVector.x) * camera.viewportWidth / oldViewportWidth
 
+        if (oldViewportWidth > 0f && oldViewportWidth.isFinite()) {
+            camera.position.x = mouseVector.x + (camera.position.x - mouseVector.x) * camera.viewportWidth / oldViewportWidth
+        }
 
 
         subbeatSection.enabled = false
@@ -2097,8 +2115,8 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         val shift = Gdx.input.isShiftDown()
 
         // scrolling should resize, unless you have a selection, unless its playing
-        if (control && amountX == 0f && (selection.isEmpty() || remix.playState != STOPPED)) {
-            targetHorizontalScale = (targetHorizontalScale * 1.1.pow(amountScrolled.toDouble()).toFloat()).coerceIn(0.25f, 4f)
+        if (control && amountX == 0f && ((tool == Tool.SELECTION && selection.isEmpty()) || remix.playState != STOPPED)) {
+            targetHorizontalScale = (targetHorizontalScale * 1.4142135623730951.pow(amountScrolled.toDouble()).toFloat()).coerceIn(0.25f, 4f)
             return true
         }
 
