@@ -11,11 +11,12 @@ import io.github.chrislo27.rhrefresh.sfxdb.BaseBpmRules
 import io.github.chrislo27.rhrefresh.sfxdb.SFXDatabase
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.Cue
 import io.github.chrislo27.rhrefresh.soundsystem.*
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSound
-import io.github.chrislo27.rhrefresh.soundsystem.beads.LoopParams
+import io.github.chrislo27.rhrefresh.soundsystem.LoopParams
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSound
 import io.github.chrislo27.rhrefresh.theme.Theme
 import io.github.chrislo27.rhrefresh.track.Remix
 import io.github.chrislo27.rhrefresh.util.Semitones
+import io.github.chrislo27.toolboks.Toolboks
 import io.github.chrislo27.toolboks.util.gdxutils.maxX
 import net.beadsproject.beads.ugens.SamplePlayer
 import java.util.concurrent.ThreadLocalRandom
@@ -89,11 +90,6 @@ class CueEntity(remix: Remix, datamodel: Cue)
     val isFillbotsFill: Boolean = cue.id.matches(FILLBOTS_ID_REGEX)
     val isSkillStar: Boolean = cue.id == SFXDatabase.SKILL_STAR_ID
     
-    // Tracking sound IDs
-    private var soundId: Long = -1L
-    private var introSoundId: Long = -1L
-    private var endingSoundId: Long = -1L
-    
     // Audio derivatives
     private val rulesAllowBaseBpm: Boolean
         get() = cue.usesBaseBpm && (cue.baseBpmRules == BaseBpmRules.ALWAYS || (cue.baseBpmRules == (if (remix.timeStretchingAllowed) BaseBpmRules.ONLY_TIME_STRETCH else BaseBpmRules.NO_TIME_STRETCH)))
@@ -111,7 +107,7 @@ class CueEntity(remix: Remix, datamodel: Cue)
                 // Create it
                 val loaded = SoundCache.load(SampleID(cue.soundFile, currentDeriv))
                 field = loaded
-                _beadsSound = BeadsSound(loaded.audio)
+                _maSound = MiniAudioSound(loaded.maSound)
                 mainCueLoaded = true
             } else {
                 // Check that the derivative hasn't changed; if so then unload the old sample and load a new one in
@@ -120,7 +116,7 @@ class CueEntity(remix: Remix, datamodel: Cue)
                     
                     val loaded = SoundCache.load(SampleID(cue.soundFile, currentDeriv))
                     field = loaded
-                    _beadsSound = BeadsSound(loaded.audio)
+                    _maSound = MiniAudioSound(loaded.maSound)
                     mainCueLoaded = true
                     
                     // Unload the old sample ID last because its parent is used to create the new deriv
@@ -131,21 +127,21 @@ class CueEntity(remix: Remix, datamodel: Cue)
         }
     private val mainCuePtr: AudioPointer
         get() = _mainCuePtr!!
-    private var _beadsSound: BeadsSound? = null
-    private val beadsSound: BeadsSound
+    private var _maSound: MiniAudioSound? = null
+    private val maSound: MiniAudioSound
         get() {
-            if (_beadsSound == null) {
+            if (_maSound == null) {
                 mainCuePtr
             }
-            return _beadsSound!!
+            return _maSound!!
         }
     private var introCueLoaded: Boolean = false
-    private var introCueBeadsSound: BeadsSound? = null
+    private var introCueMASound: MiniAudioSound? = null
         get() {
             val introSoundCue = cue.introSoundCue
             return if (introSoundCue != null) {
                 if (field == null && !introCueLoaded) {
-                    field = BeadsSound(SoundCache.load(SampleID(introSoundCue.soundFile, Derivative.NO_CHANGES)).audio)
+                    field = MiniAudioSound(SoundCache.load(SampleID(introSoundCue.soundFile, Derivative.NO_CHANGES)).maSound)
                     introCueLoaded = true
                 }
                 field!!
@@ -158,12 +154,12 @@ class CueEntity(remix: Remix, datamodel: Cue)
             }
         }
     private var endingCueLoaded: Boolean = false
-    private var endingCueBeadsSound: BeadsSound? = null
+    private var endingCueMASound: MiniAudioSound? = null
         get() {
             val endingSoundCue = cue.endingSoundCue
             return if (endingSoundCue != null) {
                 if (field == null && !endingCueLoaded) {
-                    field = BeadsSound(SoundCache.load(SampleID(endingSoundCue.soundFile, Derivative.NO_CHANGES)).audio)
+                    field = MiniAudioSound(SoundCache.load(SampleID(endingSoundCue.soundFile, Derivative.NO_CHANGES)).maSound)
                     endingCueLoaded = true
                 }
                 field!!
@@ -227,16 +223,15 @@ class CueEntity(remix: Remix, datamodel: Cue)
         val apparentRate = (pitch * rate)
         val loopParams = if (cue.loops) LoopParams(
             SamplePlayer.LoopType.LOOP_FORWARDS,
-            cue.loopStart.toDouble(),
-            cue.loopEnd.toDouble()
+            cue.loopStart,
+            cue.loopEnd
         ) else LoopParams.NO_LOOP_FORWARDS
-        soundId = beadsSound.playWithLoop(pitch = randomPitch, rate = rate, volume = volume,
-                                          position = (position.toDouble()) * apparentRate,
+        maSound.playWithLoop(pitch = randomPitch, rate = rate, volume = volume,
+                                          position = (position) * apparentRate,
                                           loopParams = loopParams)
-
-        introSoundId = introCueBeadsSound?.play(loop = false, pitch = pitch,
+        introCueMASound?.play(loop = false, pitch = pitch,
                                  rate = cue.introSoundCue!!.getBaseBpmRate(remix.beat), volume = volume,
-                                 position = (introSoundPos.toDouble()) * apparentRate) ?: -1L
+                                 position = (introSoundPos) * apparentRate) ?: -1L
     }
     
     override fun getLowerUpdateableBound(): Float {
@@ -259,28 +254,26 @@ class CueEntity(remix: Remix, datamodel: Cue)
         if (cue.pitchBending)
             currentPitchBendingSemitone.update(0)
         play(startPos, introPos)
-        endingSoundId = -1L
     }
     
     override fun whilePlaying() {
-        if (soundId != -1L) {
             // Adjust its rate for base BPM, Fillbots, or pitch bending
             when {
                 cue.usesBaseBpm -> {
-                    beadsSound.setRate(soundId, if (usesAudioDerivatives) {
+                    maSound.setRate(if (usesAudioDerivatives) {
                         if (cue.baseBpmRules == BaseBpmRules.NO_TIME_STRETCH) 1f
                         else (remix.tempos.tempoAt(remix.beat) / remix.tempos.tempoAt(this.bounds.x))
                     } else (if (rulesAllowBaseBpm) cue.getBaseBpmRate(remix.beat) else 1f))
                 }
                 isFillbotsFill -> {
-                    val sound = beadsSound
+                    val sound = maSound
                     val pitch = getFillbotsPitch(remix.beat - bounds.x, bounds.width)
-                    
-                    sound.setPitch(soundId, pitch)
+
+                    sound.setPitch(pitch)
                 }
                 cue.pitchBending -> {
                     val firstPitchBender: PitchBenderEntity? = remix.entities.find { it is PitchBenderEntity && remix.beat in it.bounds.x..it.bounds.maxX } as PitchBenderEntity?
-                    val sound = beadsSound
+                    val sound = maSound
                     val targetPitchBendTone = firstPitchBender?.semitone ?: 0
                     if (targetPitchBendTone != currentPitchBendingSemitone.toSemitone) {
                         currentPitchBendingSemitone.update(targetPitchBendTone)
@@ -289,24 +282,23 @@ class CueEntity(remix: Remix, datamodel: Cue)
                     val pitch = (if (currentPitchBendTone == 0f)
                         getSemitonePitch(0f)
                     else Semitones.getALPitch(semitone + currentPitchBendTone)) * getPitchMultiplierFromRemixSpeed()
-                    sound.setPitch(soundId, pitch)
+                    sound.setPitch(pitch)
                     val introSoundCue = cue.introSoundCue
-                    if (introSoundCue != null && introSoundId != -1L) {
-                        introCueBeadsSound?.setPitch(introSoundId, pitch)
+                    if (introSoundCue != null) {
+                        introCueMASound?.setPitch(pitch)
                     }
                 }
             }
-        }
         // Play its ending sound once the earliness elapses
         val endingSoundCue = cue.endingSoundCue
-        if (endingSoundCue != null && endingSoundId == -1L) {
-            val endingCueBeadsSound = endingCueBeadsSound
-            if (endingCueBeadsSound != null && remix.seconds >= remix.tempos.beatsToSeconds(bounds.maxX) - endingSoundCue.earliness * remix.speedMultiplier) {
-                endingSoundId = endingCueBeadsSound.play(loop = false, volume = volume,
+        if (endingSoundCue != null) {
+            val endingCueMaSound = endingCueMASound
+            if (endingCueMaSound != null && remix.seconds >= remix.tempos.beatsToSeconds(bounds.maxX) - endingSoundCue.earliness * remix.speedMultiplier) {
+                endingCueMaSound.play(loop = false, volume = volume,
                                                          rate = if (rulesAllowBaseBpm) endingSoundCue.getBaseBpmRate(remix.beat) else 1f,
                                                          pitch = (if (!cue.pitchBending)
                                                              getSemitonePitch(0f)
-                                                         else Semitones.getALPitch(semitone + currentPitchBendingSemitone.progress)) * getPitchMultiplierFromRemixSpeed(), position = 0.0).coerceAtLeast(0L)
+                                                         else Semitones.getALPitch(semitone + currentPitchBendingSemitone.progress)) * getPitchMultiplierFromRemixSpeed(), position = 0f)
             }
         }
     }
@@ -314,10 +306,8 @@ class CueEntity(remix: Remix, datamodel: Cue)
     override fun onEnd() {
         // If the sound needs to be stopped, stop it (and its intro sound if any)
         if (cue.loops || isFillbotsFill || stopAtEnd || cue.stopAtEnd) {
-            beadsSound.stop(soundId)
-            if (introSoundId != -1L) {
-                introCueBeadsSound?.stop(introSoundId)
-            }
+            maSound.stop()
+            introCueMASound?.stop()
         }
     }
     
@@ -351,10 +341,10 @@ class CueEntity(remix: Remix, datamodel: Cue)
     override fun preloadSounds() {
         mainCuePtr
         if (cue.introSoundCue != null) {
-            introCueBeadsSound
+            introCueMASound
         }
         if (cue.endingSoundCue != null) {
-            endingCueBeadsSound
+            endingCueMASound
         }
     }
     
@@ -363,18 +353,18 @@ class CueEntity(remix: Remix, datamodel: Cue)
             SoundCache.unload(mainCuePtr.sampleID)
             mainCueLoaded = false
             _mainCuePtr = null
-            _beadsSound = null
+            _maSound = null
         }
         
         val introSoundCue = cue.introSoundCue
         if (introSoundCue != null && introCueLoaded) {
             SoundCache.unload(SampleID(introSoundCue.soundFile, Derivative.NO_CHANGES))
-            introCueBeadsSound = null
+            introCueMASound = null
         }
         val endingSoundCue = cue.endingSoundCue
         if (endingSoundCue != null && endingCueLoaded) {
             SoundCache.unload(SampleID(endingSoundCue.soundFile, Derivative.NO_CHANGES))
-            endingCueBeadsSound = null
+            endingCueMASound = null
         }
     }
 }

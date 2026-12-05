@@ -1,5 +1,6 @@
 package io.github.chrislo27.rhrefresh.soundsystem.beads
 
+import io.github.chrislo27.rhrefresh.soundsystem.LoopParams
 import net.beadsproject.beads.ugens.SamplePlayer
 import net.beadsproject.beads.ugens.Static
 import java.util.concurrent.ConcurrentHashMap
@@ -29,7 +30,7 @@ class BeadsSound(val audio: BeadsAudio) {
     }
 
     fun play(loop: Boolean, pitch: Float, rate: Float, volume: Float, position: Double): Long {
-        return playWithLoop(pitch, rate, volume, position, if (loop) LoopParams.LOOP_FORWARDS_ENTIRE.copy(endPoint = duration) else LoopParams.NO_LOOP_FORWARDS)
+        return playWithLoop(pitch, rate, volume, position, if (loop) LoopParams.LOOP_FORWARDS_ENTIRE.copy(endPoint = duration.toFloat()) else LoopParams.NO_LOOP_FORWARDS)
     }
 
     fun playWithLoop(pitch: Float, rate: Float, volume: Float, position: Double, loopParams: LoopParams): Long {

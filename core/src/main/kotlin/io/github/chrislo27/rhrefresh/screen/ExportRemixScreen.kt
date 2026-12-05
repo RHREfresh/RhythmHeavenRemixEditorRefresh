@@ -258,7 +258,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
             return
         isExporting = true
         remix.isExporting = true
-        
+
         var maxProgressStages: Int = -1
         
         fun updateProgress(localization: String, localPercent: Int, stage: Int) {
@@ -375,7 +375,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
             (SFXDatabase.data.objectMap["extraSFX/audience/Wii/disappointed"] as? Cue)
         }
         if (indicatorCue != null) {
-            MiniAudioSoundSystem.newSound(indicatorCue.soundHandle).play()
+            MiniAudioSoundSystem.newAudio(indicatorCue.soundHandle).audio.play()
         } else {
             Toolboks.LOGGER.warn("Export SFX (success=$success) not found")
         }

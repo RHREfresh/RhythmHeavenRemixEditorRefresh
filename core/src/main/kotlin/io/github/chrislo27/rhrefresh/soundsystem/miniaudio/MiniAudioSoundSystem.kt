@@ -37,6 +37,10 @@ object MiniAudioSoundSystem{
         return miniAudio.createSound(handle.file().absolutePath)
     }
 
+    fun newAudio(handle: FileHandle): MiniAudioSound {
+        return MiniAudioSound(miniAudio.createSound(handle.file().absolutePath))
+    }
+
     fun dispose(){
         miniAudio.dispose()
     }

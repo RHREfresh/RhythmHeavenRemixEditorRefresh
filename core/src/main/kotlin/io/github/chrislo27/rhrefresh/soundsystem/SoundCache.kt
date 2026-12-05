@@ -1,8 +1,11 @@
 package io.github.chrislo27.rhrefresh.soundsystem
 
 import com.badlogic.gdx.files.FileHandle
+import games.rednblack.miniaudio.MASound
 import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsAudio
 import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSound
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
@@ -30,7 +33,8 @@ object SoundCache {
         if (ptrData == null) {
             // Create and load the audio pointer
             if (id.derivative.isUnmodified()) {
-                val newData = AudioPtrData(AudioPointer.BaseAudioPointer(id, BeadsSoundSystem.newAudio(FileHandle(id.file))), 1)
+                val newData = AudioPtrData(AudioPointer.BaseAudioPointer(id, BeadsSoundSystem.newAudio(FileHandle(id.file)),
+                    MiniAudioSoundSystem.newSound(FileHandle(id.file))), 1)
                 cache[id] = newData
                 return newData.pointer
             } else {
@@ -46,9 +50,10 @@ object SoundCache {
                 FFmpeg.processStreams(originalWav, tmpFile,
                                             derivative.tempoPercent, derivative.pitchSemitones)
                 val moddedAudio: BeadsAudio = BeadsSoundSystem.newAudio(FileHandle(tmpFile))
+                val moddedMASound: MASound = MiniAudioSoundSystem.newSound(FileHandle(tmpFile))
                 tmpFile.delete()
                 
-                val newData = AudioPtrData(AudioPointer.DerivAudioPointer(id, moddedAudio), 1)
+                val newData = AudioPtrData(AudioPointer.DerivAudioPointer(id, moddedAudio, moddedMASound), 1)
                 cache[id] = newData
                 return newData.pointer
             }
@@ -119,13 +124,13 @@ data class SampleID(val file: File, val derivative: Derivative)
 /**
  * Contains sample data for a given audio file.
  */
-sealed class AudioPointer(val sampleID: SampleID, val audio: BeadsAudio) {
+sealed class AudioPointer(val sampleID: SampleID, val audio: BeadsAudio, val maSound: MASound) {
 
     /**
      * No derivative change.
      */
-    class BaseAudioPointer(sampleID: SampleID, audio: BeadsAudio)
-        : AudioPointer(sampleID, audio) {
+    class BaseAudioPointer(sampleID: SampleID, audio: BeadsAudio, maSound: MASound)
+        : AudioPointer(sampleID, audio, maSound) {
         val wavFile: File by lazy {
             val wavFile = File.createTempFile("rhre-lampshade-derivative-", ".wav").apply {
                 deleteOnExit()
@@ -142,8 +147,8 @@ sealed class AudioPointer(val sampleID: SampleID, val audio: BeadsAudio) {
     /**
      * Contains the derivative params for this sample.
      */
-    class DerivAudioPointer(sampleID: SampleID, audio: BeadsAudio)
-        : AudioPointer(sampleID, audio) {
+    class DerivAudioPointer(sampleID: SampleID, audio: BeadsAudio, maSound: MASound)
+        : AudioPointer(sampleID, audio, maSound) {
         val derivative: Derivative
             get() = sampleID.derivative
     }
