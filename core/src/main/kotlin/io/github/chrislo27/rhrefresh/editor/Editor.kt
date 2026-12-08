@@ -371,8 +371,9 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         }
     }
 
-    fun toScaleXBase(float: Float): Float =
-        (float / RHREfresh.WIDTH) * baseViewportWidth
+    fun toScaleXBase(float: Float): Float {
+        return float / ENTITY_WIDTH
+    }
 
     fun toScaleX(float: Float): Float =
         (float / RHREfresh.WIDTH) * camera.viewportWidth
@@ -386,25 +387,9 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         subbeatSection.end = subbeatSection.start
     }
 
-    fun getBeatRange(): IntRange {
-        if (camera.viewportWidth <= 0f ||
-            camera.zoom <= 0f ||
-            !camera.position.x.isFinite())
-        {
-            return 0..0
-        }
-
-        val scale = toScaleXBase(ENTITY_WIDTH)
-
-        if (scale <= 0f || !scale.isFinite()) {
-            return 0..0
-        }
-
-        val left = ((camera.position.x - camera.viewportWidth / 2f * camera.zoom) / scale).roundToInt() - 4
-        val right = ((camera.position.x + camera.viewportWidth / 2f * camera.zoom) / scale).roundToInt() + 4
-
-        return left..right
-    }
+    fun getBeatRange(): IntRange =
+        ((camera.position.x - camera.viewportWidth / 2 * camera.zoom) / toScaleXBase(
+            ENTITY_WIDTH)).roundToInt() - 4..(((camera.position.x + camera.viewportWidth / 2 * camera.zoom) / toScaleXBase(ENTITY_WIDTH)).roundToInt() + 4)
 
     fun getStretchRegionForStretchable(beat: Float, entity: Entity): StretchRegion {
         if (entity !is IStretchable)
@@ -611,7 +596,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         {
             if (main.settings.waveformType == WaveformType.WAVEFORM_STATIC)
             {
-                this.renderWaveform(batch, horizontalScale)
+                this.renderWaveform(batch, targetHorizontalScale) // using target here cause it reduces weird flickering and is barely noticeable
             } else if (remix.playState == PLAYING) {
                 this.renderLiveWaveform(batch, oldCameraX, oldCameraY, adjustedCameraX, adjustedCameraY)
             }
@@ -867,12 +852,14 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 
         horizontalScale = MathUtils.lerp(horizontalScale, targetHorizontalScale, Gdx.graphics.deltaTime * 16)
 
+
         val oldViewportWidth = camera.viewportWidth
         camera.viewportWidth = (RHREfresh.WIDTH / ENTITY_WIDTH) * horizontalScale
-
-        if (oldViewportWidth > 0f && oldViewportWidth.isFinite()) {
+        if (mouseVector.x.isFinite()) {
             camera.position.x = mouseVector.x + (camera.position.x - mouseVector.x) * camera.viewportWidth / oldViewportWidth
         }
+
+
 
 
         subbeatSection.enabled = false
@@ -2285,13 +2272,10 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
     }
 
     var horizontalScale = 1.0f
-    private var targetHorizontalScale = 1.0f
-
-    private val baseViewportWidth =
-        RHREfresh.WIDTH / ENTITY_WIDTH
+    var targetHorizontalScale = 1.0f
 
     private fun resizeCameraToEntityScale(camera: OrthographicCamera) {
-        camera.viewportWidth = baseViewportWidth * horizontalScale
+        camera.viewportWidth = RHREfresh.WIDTH / ENTITY_WIDTH * horizontalScale
         camera.viewportHeight = RHREfresh.HEIGHT / ENTITY_HEIGHT
         camera.update()
     }
@@ -2331,7 +2315,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
             append(THREE_DECIMAL_PLACES_FORMATTER.format(camera.zoom))
             append(" zoom]\n")
             append("  Scale: ")
-            //append(cameraPan) // Im not sure what this is, its always null
+            //append(cameraPan) // I'm not sure what this is, its always null
             //append(", ")
             append(THREE_DECIMAL_PLACES_FORMATTER.format(horizontalScale))
             append(", ")
