@@ -77,7 +77,7 @@ fun Editor.renderBottomTrackers(batch: SpriteBatch, beatRange: IntRange) {
         borderedFont.color = color
         borderedFont.drawCompressed(batch, text, beat + triWidth * 0.5f,
                                     y + heightPerLayer * 0.5f + borderedFont.capHeight * 0.5f,
-                                    2f, Align.left)
+                                    2f * horizontalScale, Align.left)
 
         batch.setColor(1f, 1f, 1f, 1f)
     }

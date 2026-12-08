@@ -52,27 +52,27 @@ fun Editor.renderTopTrackers(batch: SpriteBatch, beatRange: IntRange, trackYOffs
         borderedFont.scaleMul(0.75f)
         borderedFont.color = batch.color
         if (text != null) {
-            borderedFont.drawCompressed(batch, text, x - 1.05f, y + height, 1f, Align.right)
+            borderedFont.drawCompressed(batch, text, x - 1.05f * horizontalScale, y + height, horizontalScale, Align.right)
         }
-        borderedFont.drawCompressed(batch, trackerTime, x + triangleWidth + 0.025f, y + height, 1f, Align.left)
+        borderedFont.drawCompressed(batch, trackerTime, x + triangleWidth + 0.025f * horizontalScale, y + height, horizontalScale, Align.left)
         if (bpmText != null) {
             borderedFont.drawCompressed(batch, bpmText,
-                                        x + triangleWidth + 0.025f,
+                                        x + triangleWidth + 0.025f * horizontalScale,
                                         y + height + borderedFont.capHeight * 1.25f,
-                                        1f, Align.left)
+                horizontalScale, Align.left)
         }
 
         val line = borderedFont.lineHeight
 
         if (controlText != null) {
             borderedFont.scaleMul(0.75f)
-            borderedFont.drawCompressed(batch, controlText, x - 1.05f, y + height - line, 1f,
+            borderedFont.drawCompressed(batch, controlText, x - 1.05f * horizontalScale, y + height - line, horizontalScale,
                                         Align.right)
         }
 
         if (showMusicUnsnap) {
 //                    borderedFont.scaleMul(0.75f)
-            borderedFont.drawCompressed(batch, Localization["tracker.music.unsnap"], x + 0.05f, y + height - line, 1f,
+            borderedFont.drawCompressed(batch, Localization["tracker.music.unsnap"], x + 0.05f * horizontalScale, y + height - line, horizontalScale,
                                         Align.left)
         }
 
