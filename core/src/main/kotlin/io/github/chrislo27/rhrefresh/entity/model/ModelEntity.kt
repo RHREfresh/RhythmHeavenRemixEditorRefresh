@@ -147,8 +147,8 @@ abstract class ModelEntity<out M : Datamodel>(remix: Remix, val datamodel: M)
             }
             else { // multiCue with a crop section
                 val cropSectionWidth = width - minLength
-                val cropArrowWidth: Float = min(cropSectionWidth / 2f, Editor.ENTITY_HEIGHT / Editor.ENTITY_WIDTH)
-                val minLengthArrowWidth: Float = min(minLength / 2f, Editor.ENTITY_HEIGHT / Editor.ENTITY_WIDTH)
+                val cropArrowWidth: Float = min(cropSectionWidth / 2f, Editor.ENTITY_HEIGHT / Editor.ENTITY_WIDTH * editor.horizontalScale)
+                val minLengthArrowWidth: Float = min(minLength / 2f, Editor.ENTITY_HEIGHT / Editor.ENTITY_WIDTH * editor.horizontalScale)
 
 
                 batch.draw(arrowTex,
