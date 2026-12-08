@@ -115,7 +115,7 @@ abstract class ModelEntity<out M : Datamodel>(remix: Remix, val datamodel: M)
             val arrowTex = AssetRegistry.get<Texture>("entity_stretchable_arrow")
             val cropArrowTex = AssetRegistry.get<Texture>("entity_stretchable_croparrow")
 
-            val arrowWidth: Float = min(width / 2f, Editor.ENTITY_HEIGHT / Editor.ENTITY_WIDTH)
+            val arrowWidth: Float = min(width / 2f, Editor.ENTITY_HEIGHT / Editor.ENTITY_WIDTH * editor.horizontalScale)
             val y = y + height / 2 - 0.5f
 
             batch.setColorWithTintIfNecessary(selectionTint, (color.r - 0.25f).coerceIn(0f, 1f),
