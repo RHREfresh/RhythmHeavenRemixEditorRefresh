@@ -39,8 +39,8 @@ class EndRemixEntity(remix: Remix, datamodel: EndRemix) : ModelEntity<EndRemix>(
         val width = bounds.width + lerpDifference.width
 
         batch.setColorWithTintIfNecessary(selectionTint, theme.trackLine)
-        batch.fillRect(x, y, width * 0.125f, height)
-        batch.fillRect(x + width, y, width * -0.5f, height)
+        batch.fillRect(x, y, width * 0.125f * editor.horizontalScale, height)
+        batch.fillRect(x + width * editor.horizontalScale, y, width * -0.5f * editor.horizontalScale, height)
 
         batch.packedColor = oldColor
     }
