@@ -86,12 +86,7 @@ class SFXDBLoadingScreen(main: RHREfreshApplication, val nextScreen: () -> Toolb
 
         val dbData = backingData ?: return
 
-        val progress: Float = try {
-            dbData.loadFor(1 / 60f)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            exitProcess(1)
-        }
+        val progress: Float = dbData.loadFor(1 / 60f)
         val game: Game? = dbData.gameMap[dbData.lastLoadedID]
 
         val texture = game?.icon
