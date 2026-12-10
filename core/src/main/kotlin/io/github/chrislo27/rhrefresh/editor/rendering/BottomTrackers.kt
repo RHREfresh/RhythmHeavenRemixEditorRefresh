@@ -123,12 +123,12 @@ fun Editor.renderBottomTrackers(batch: SpriteBatch, beatRange: IntRange) {
                     borderedFont.setColor(1f, 1f, 1f, 1f)
                 }
                 val y = remix.trackCount + 1f
-                borderedFont.drawCompressed(batch, swingName, it.beat, y, 2f, Align.left)
+                borderedFont.drawCompressed(batch, swingName, it.beat, y, 2f * horizontalScale, Align.left)
 
                 val lh = borderedFont.capHeight * 1.1f
 
                 borderedFont.scaleMul(0.75f)
-                borderedFont.drawCompressed(batch, "${it.swing.ratio}%, $noteSymbol", it.beat, y + lh, 2f, Align.left)
+                borderedFont.drawCompressed(batch, "${it.swing.ratio}%, $noteSymbol", it.beat, y + lh, 2f * horizontalScale, Align.left)
                 borderedFont.scaleMul(1 / 0.75f)
             }
 
