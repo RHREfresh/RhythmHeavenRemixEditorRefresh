@@ -143,6 +143,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         val TEMPO_DECIMAL_PLACES_FORMATTER = DecimalFormat("0.0#", DecimalFormatSymbols())
 
         val DEFAULT_CAMERA_BEHAVIOUR: CameraBehaviour = FOLLOW_PLAYBACK
+        val DEFAULT_SWING_BEHAVIOUR: SwingBehaviour = SwingBehaviour.SWING_CAMERA
         val DEFAULT_WAVEFORM_TYPE: WaveformType = WaveformType.WAVEFORM_NONE
     }
 
@@ -419,10 +420,21 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 
     fun getApparentPlaybackTrackerPos(): Float {
         return if (stage.playalongStage.visible) {
-            remix.tempos.secondsToBeats(remix.seconds - (if (remix.playalong.allTouchScreen) {
-                remix.playalong.calibratedMouseOffset
-            } else remix.playalong.calibratedKeyOffset))
-        } else remix.beat
+            if (main.settings.swingBehaviour == SwingBehaviour.LINEAR_PLAYBACK) {
+                remix.tempos.linearSecondsToBeats(remix.seconds - (if (remix.playalong.allTouchScreen) {
+                    remix.playalong.calibratedMouseOffset
+                } else remix.playalong.calibratedKeyOffset))
+            } else {
+                remix.tempos.secondsToBeats(remix.seconds - (if (remix.playalong.allTouchScreen) {
+                    remix.playalong.calibratedMouseOffset
+                } else remix.playalong.calibratedKeyOffset))
+            }
+
+        } else if (main.settings.swingBehaviour == SwingBehaviour.LINEAR_PLAYBACK) {
+            remix.tempos.linearSecondsToBeats(remix.seconds)
+                 } else {
+                    remix.beat
+                }
     }
 
     private fun calculateNormalCameraY(): Float = 1f + (remix.trackCount - MIN_TRACK_COUNT) / 10f * 3.25f
@@ -891,7 +903,11 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
             val camBehav = main.settings.cameraBehaviour
             if (stage.playalongStage.visible || camBehav == FOLLOW_PLAYBACK) {
                 // Use linear time to prevent nauseation
-                camera.position.x = remix.tempos.linearSecondsToBeats(remix.seconds - (if (stage.playalongStage.visible) remix.playalong.calibratedKeyOffset else 0f)) + camera.viewportWidth * 0.25f
+                if (main.settings.swingBehaviour == SwingBehaviour.LINEAR_CAMERA || main.settings.swingBehaviour == SwingBehaviour.LINEAR_PLAYBACK) {
+                    camera.position.x = remix.tempos.linearSecondsToBeats(remix.seconds - (if (stage.playalongStage.visible) remix.playalong.calibratedKeyOffset else 0f)) + camera.viewportWidth * 0.25f
+                } else {
+                    camera.position.x = remix.tempos.secondsToBeats(remix.seconds - (if (stage.playalongStage.visible) remix.playalong.calibratedKeyOffset else 0f)) + camera.viewportWidth * 0.25f
+                }
             } else {
                 val smooth = camBehav == PAN_OVER_SMOOTH
                 val halfWidth = camera.viewportWidth / 2 * camera.zoom
@@ -2101,7 +2117,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         val control = Gdx.input.isControlDown()
         val shift = Gdx.input.isShiftDown()
 
-        // scrolling should resize, unless you have a selection, unless its playing
+        // scrolling should rescale, unless you have a selection, unless its playing
         if (control && amountX == 0f && ((tool == Tool.SELECTION && selection.isEmpty()) || remix.playState != STOPPED)) {
             targetHorizontalScale = (targetHorizontalScale * 1.4142135623730951.pow(amountScrolled.toDouble()).toFloat()).coerceIn(0.25f, 4f)
             return true

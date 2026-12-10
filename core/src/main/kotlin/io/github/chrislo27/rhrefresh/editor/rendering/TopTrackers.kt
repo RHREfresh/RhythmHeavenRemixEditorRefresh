@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.Align
 import io.github.chrislo27.rhrefresh.editor.ClickOccupation
 import io.github.chrislo27.rhrefresh.editor.Editor
 import io.github.chrislo27.rhrefresh.track.PlayState
+import io.github.chrislo27.rhrefresh.util.Swing
 import io.github.chrislo27.rhrefresh.util.scaleFont
 import io.github.chrislo27.rhrefresh.util.unscaleFont
 import io.github.chrislo27.toolboks.i18n.Localization
@@ -108,9 +109,20 @@ fun Editor.renderTopTrackers(batch: SpriteBatch, beatRange: IntRange, trackYOffs
 
     if (remix.playState != PlayState.STOPPED) {
         val position = getApparentPlaybackTrackerPos()
-        renderAboveTracker(null, null, 0, position,
-                           theme.trackers.playback, triangleHeight = 0f,
-                           bpmText = "♩=${Editor.TEMPO_DECIMAL_PLACES_FORMATTER.format(remix.tempos.tempoAt(remix.beat))}")
+        val swing = remix.tempos.swingAt(remix.beat)
+        val isSwing = swing != Swing.STRAIGHT
+        renderAboveTracker(if (isSwing) {
+            swing.getNoteSymbol()
+        } else {null}, if (false) { // TODO decide on how to display swing info
+            swing.getSwingName()
+        } else {null},
+            0,
+            position,
+            theme.trackers.playback,
+            triangleHeight = 0f,
+            bpmText = "♩=${Editor.TEMPO_DECIMAL_PLACES_FORMATTER.format(remix.tempos.tempoAt(remix.beat))}"
+        )
+// "${swing.getNoteSymbol()} ${swing.getSwingName()}\n" else "") + "♩=${Editor.TEMPO_DECIMAL_PLACES_FORMATTER.format(remix.tempos.tempoAt(remix.beat))}")
     }
 
     borderedFont.color = oldFontColor

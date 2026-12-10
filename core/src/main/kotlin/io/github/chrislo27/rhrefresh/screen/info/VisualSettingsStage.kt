@@ -12,6 +12,7 @@ import io.github.chrislo27.rhrefresh.PreferenceKeys
 import io.github.chrislo27.rhrefresh.RHREfreshApplication
 import io.github.chrislo27.rhrefresh.VersionHistory
 import io.github.chrislo27.rhrefresh.editor.CameraBehaviour
+import io.github.chrislo27.rhrefresh.editor.SwingBehaviour
 import io.github.chrislo27.rhrefresh.editor.Editor
 import io.github.chrislo27.rhrefresh.editor.view.ViewType
 import io.github.chrislo27.rhrefresh.stage.GenericStage
@@ -188,6 +189,56 @@ class VisualSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCa
             )
         }
 
+        // Swing behaviour
+        settings.elements += object : Button<InfoScreen>(palette, settings, settings) {
+            private val label: TextLabel<InfoScreen> = TextLabel(palette, this, this.stage).apply {
+                this.isLocalizationKey = false
+                this.text = ""
+                this.textWrapping = false
+                this.fontScaleMultiplier = fontScale
+                this.location.set(pixelX = 2f, pixelWidth = -4f)
+                addLabel(this)
+            }
+
+            private fun updateText() {
+                label.text =
+                    Localization["screen.info.swingBehaviour", Localization[main.settings.swingBehaviour.localizationKey]]
+            }
+
+            private fun cycle(dir: Int) {
+                val values = SwingBehaviour.VALUES
+                val index = values.indexOf(main.settings.swingBehaviour) + dir
+                val normalized = if (index < 0) values.size - 1 else if (index >= values.size) 0 else index
+                main.settings.swingBehaviour = values[normalized]
+                if (dir != 0) {
+                    main.settings.persist()
+                    didChangeSettings = true
+                }
+                updateText()
+            }
+
+            override fun onLeftClick(xPercent: Float, yPercent: Float) {
+                super.onLeftClick(xPercent, yPercent)
+                cycle(1)
+            }
+
+            override fun onRightClick(xPercent: Float, yPercent: Float) {
+                super.onRightClick(xPercent, yPercent)
+                cycle(-1)
+            }
+
+            init {
+                Localization.addListener { updateText() }
+                updateText()
+            }
+        }.apply {
+            this.location.set(
+                screenX = padding,
+                screenY = padding * 3 + buttonHeight * 2,
+                screenWidth = buttonWidth,
+                screenHeight = buttonHeight
+            )
+        }
 
         // Subtitle order
         settings.elements += object : TrueCheckbox<InfoScreen>(palette, settings, settings) {

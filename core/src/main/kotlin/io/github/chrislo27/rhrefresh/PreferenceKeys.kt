@@ -18,6 +18,7 @@ object PreferenceKeys {
     val SETTINGS_MINIMAP_PREVIEW = "settings_minimapPreview"
     val SETTINGS_AUTOSAVE = "settings_autosave"
     val SETTINGS_CAMERA_BEHAVIOUR = "settings_cameraBehaviour"
+    val SETTINGS_SWING_BEHAVIOUR = "settings_swingBehaviour"
     val SETTINGS_WAVEFORM_TYPE = "settings_waveformType"
     val SETTINGS_SUBTITLE_ORDER = "settings_subtitleOrder"
     val SETTINGS_SMOOTH_DRAGGING = "settings_smoothDragging"

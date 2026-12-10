@@ -83,9 +83,11 @@ class TempoChanges(var defaultTempo: Float = 120f, val defaultSwing: Swing = Swi
      * Same as [secondsToBeats] but disregards swing
      */
     fun linearSecondsToBeats(seconds: Float): Float {
-        val tc: TempoChange = backingSecondsMap.floorEntry(seconds)?.value ?: return TempoUtils.secondsToBeats(seconds, defaultTempo)
+        val tc: TempoChange =
+            backingSecondsMap.floorEntry(seconds)?.value ?:
+            return TempoUtils.secondsToBeats(seconds, defaultTempo)
 
-        return tc.secondsToBeats(seconds)
+        return tc.linearSecondsToBeats(seconds)
     }
 
     /**
@@ -94,8 +96,10 @@ class TempoChanges(var defaultTempo: Float = 120f, val defaultSwing: Swing = Swi
     fun linearBeatsToSeconds(beat: Float): Float {
         val tc: TempoChange = backingMap.floorEntry(beat)?.value ?: return TempoUtils.beatsToSeconds(beat, defaultTempo)
 
-        return tc.beatsToSeconds(beat)
+        return tc.linearBeatsToSeconds(beat)
     }
+
+
 
     fun tempoAt(beat: Float): Float {
         return backingMap.floorEntry(beat)?.value?.tempoAt(beat) ?: defaultTempo

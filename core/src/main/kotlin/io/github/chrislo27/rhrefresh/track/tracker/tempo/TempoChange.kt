@@ -129,6 +129,24 @@ class TempoChange(container: TempoChanges, beat: Float, val bpm: Float, val swin
         }
     }
 
+    fun linearSecondsToBeats(seconds: Float): Float {
+        val secondsWidth = seconds - this.seconds
+        return if (seconds >= endSeconds) {
+            endBeat + TempoUtils.secondsToBeats(seconds - endSeconds, tempoAtSeconds(seconds))
+        } else {
+            beat + getBeatDuration(secondsWidth, previousBpm, tempoAtSeconds(seconds))
+        }
+    }
+
+    fun linearBeatsToSeconds(beat: Float): Float {
+        val beatWidth = beat - this.beat
+        return if (beat >= endBeat) {
+            endSeconds + TempoUtils.beatsToSeconds(beat - endBeat, tempoAt(beat))
+        } else {
+            seconds + getSecondsDuration(beatWidth, previousBpm, tempoAt(beat))
+        }
+    }
+
     // Stretchable tempo changes
 
     fun tempoAt(beat: Float): Float {

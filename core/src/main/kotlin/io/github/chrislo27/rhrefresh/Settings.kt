@@ -6,6 +6,7 @@ import io.github.chrislo27.rhrefresh.PreferenceKeys.ADVOPT_IGNORE_PITCH_RESTRICT
 import io.github.chrislo27.rhrefresh.PreferenceKeys.MIDI_NOTE
 import io.github.chrislo27.rhrefresh.PreferenceKeys.SETTINGS_ADVANCED_OPTIONS
 import io.github.chrislo27.rhrefresh.PreferenceKeys.SETTINGS_CAMERA_BEHAVIOUR
+import io.github.chrislo27.rhrefresh.PreferenceKeys.SETTINGS_SWING_BEHAVIOUR
 import io.github.chrislo27.rhrefresh.PreferenceKeys.SETTINGS_CHORUS_KIDS
 import io.github.chrislo27.rhrefresh.PreferenceKeys.SETTINGS_DISABLE_MINIMAP
 import io.github.chrislo27.rhrefresh.PreferenceKeys.SETTINGS_DISABLE_TIME_STRETCHING
@@ -21,6 +22,7 @@ import io.github.chrislo27.rhrefresh.PreferenceKeys.SETTINGS_WAVEFORM_TYPE
 import io.github.chrislo27.rhrefresh.PreferenceKeys.THEME_USES_MENU
 import io.github.chrislo27.rhrefresh.editor.CameraBehaviour
 import io.github.chrislo27.rhrefresh.editor.Editor
+import io.github.chrislo27.rhrefresh.editor.SwingBehaviour
 import io.github.chrislo27.rhrefresh.editor.WaveformType
 
 
@@ -37,6 +39,7 @@ class Settings(private val main: RHREfreshApplication) {
     var subtitlesBelow: Boolean = false
     var smoothDragging: Boolean = true
     var cameraBehaviour: CameraBehaviour = Editor.DEFAULT_CAMERA_BEHAVIOUR
+    var swingBehaviour: SwingBehaviour = Editor.DEFAULT_SWING_BEHAVIOUR
     var gameBoundaries: Boolean = false
     var newTracksOnTop: Boolean = true //
     var orderByGameOrder: Boolean = true //
@@ -75,6 +78,7 @@ class Settings(private val main: RHREfreshApplication) {
         } else {
             cameraBehaviour = CameraBehaviour.MAP.getOrDefault(preferences.getString(PreferenceKeys.SETTINGS_CAMERA_BEHAVIOUR), Editor.DEFAULT_CAMERA_BEHAVIOUR)
         }
+        swingBehaviour = SwingBehaviour.MAP.getOrDefault(preferences.getString(PreferenceKeys.SETTINGS_SWING_BEHAVIOUR), Editor.DEFAULT_SWING_BEHAVIOUR)
 
         val oldWaveform = "settings_liveWaveform"
         if (oldWaveform in preferences) {
@@ -108,6 +112,7 @@ class Settings(private val main: RHREfreshApplication) {
                 .putBoolean(SETTINGS_ORDER_BY_GAME_ORDER, orderByGameOrder)
                 .putBoolean(SETTINGS_ENABLE_ANALYTICS, enableAnalytics)
                 .putString(SETTINGS_CAMERA_BEHAVIOUR, cameraBehaviour.name)
+                .putString(SETTINGS_SWING_BEHAVIOUR, swingBehaviour.name)
                 .putString(SETTINGS_WAVEFORM_TYPE, waveformType.name)
                 .putBoolean(ADVOPT_EXPLODING_ENTITIES, advExplodingEntities)
                 .putBoolean(ADVOPT_IGNORE_PITCH_RESTRICTIONS, advIgnorePitchRestrictions)

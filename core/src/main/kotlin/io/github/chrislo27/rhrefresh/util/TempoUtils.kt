@@ -41,9 +41,11 @@ object SwingUtils {
      * @param division The note division as a ratio of eighth notes. Usually 1.0 or 0.5 (8th and 16th respectively).
      */
     fun linearToSwing(linear: Float, ratio: Float, division: Float): Float {
-        val base: Int = floor(linear.toDouble() / division).toInt()
+        val base = floor(linear / division).toInt()
+        val remainder = linear % division
 
-        return base * division + basicLinearToSwing(linear % division, ratio)
+        return base * division +
+                basicLinearToSwing(remainder / division, ratio) * division
     }
 
     /**
@@ -52,10 +54,14 @@ object SwingUtils {
      * @param ratio between 0.5 and 1.0 EXCLUSIVELY
      * @param division The note division as a ratio of eighth notes. Usually 1.0 or 0.5 (8th and 16th respectively).
      */
-    fun swingToLinear(swing: Float, ratio: Float, division: Float): Float {
-        val base: Int = floor(swing.toDouble() / division).toInt()
 
-        return base * division + basicSwingToLinear(swing % division, ratio)
+
+    fun swingToLinear(swing: Float, ratio: Float, division: Float): Float {
+        val base = floor(swing / division).toInt()
+        val remainder = swing % division
+
+        return base * division +
+                basicSwingToLinear(remainder / division, ratio) * division
     }
 
     /**
