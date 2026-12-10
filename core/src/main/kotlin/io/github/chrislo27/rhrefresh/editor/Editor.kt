@@ -877,6 +877,13 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         subbeatSection.enabled = false
 
         if (!stage.isTyping) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.EQUALS) && control) {
+                targetHorizontalScale = (targetHorizontalScale / 1.4142135f).coerceIn(0.25f, 4f)
+            }
+            if (Gdx.input.isKeyJustPressed(Input.Keys.MINUS) && control) {
+                targetHorizontalScale = (targetHorizontalScale * 1.4142135f).coerceIn(0.25f, 4f)
+            }
+
             if (Gdx.input.isKeyJustPressed(Input.Keys.UP) || Gdx.input.isKeyJustPressed(Input.Keys.W)) {
                 Gdx.input.inputProcessor.scrolled(0f, -1f)
             }
