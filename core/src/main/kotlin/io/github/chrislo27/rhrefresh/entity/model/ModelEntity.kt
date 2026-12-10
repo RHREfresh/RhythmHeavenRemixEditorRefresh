@@ -173,8 +173,8 @@ abstract class ModelEntity<out M : Datamodel>(remix: Remix, val datamodel: M)
                     false, false)
                 // right cropped arrow
                 batch.draw(cropArrowTex,
-                    x + minLength - minLengthArrowWidth, y,
-                    minLengthArrowWidth, 1f,
+                    x + minLength - minLengthArrowWidth, y - height / 2 + 0.5f,
+                    minLengthArrowWidth, height,
                     0, 0,
                     cropArrowTex.width, cropArrowTex.height,
                     true, false)
