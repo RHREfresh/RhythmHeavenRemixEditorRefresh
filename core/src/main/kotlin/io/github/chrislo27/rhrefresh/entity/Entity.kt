@@ -43,7 +43,8 @@ abstract class Entity(val remix: Remix) {
     open val renderOnTop: Boolean = false
     open val supportsCopying: Boolean = true
     open var playbackCompletion = PlaybackCompletion.WAITING
-    var ignorePitching: Boolean = true
+    var ignorePitching: Boolean = false
+    var hideWhenInternal: Boolean = false
 
     abstract val jsonType: String
 

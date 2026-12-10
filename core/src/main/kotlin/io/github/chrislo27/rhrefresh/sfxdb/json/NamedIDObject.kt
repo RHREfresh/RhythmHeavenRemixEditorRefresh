@@ -68,7 +68,9 @@ class CuePointerObject {
     var metadata: Map<String, Any?>? = null
 
     @JsonInclude(JsonInclude.Include.NON_DEFAULT)
-    var ignorePitching: Boolean = true
+    var ignorePitching: Boolean = false
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+    var hideWhenInternal: Boolean = false
     @JsonInclude(JsonInclude.Include.CUSTOM)
     var stretchBehavior: StretchBehavior = StretchBehavior.stay
 

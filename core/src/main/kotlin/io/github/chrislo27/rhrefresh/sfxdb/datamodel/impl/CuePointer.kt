@@ -39,6 +39,7 @@ class CuePointer {
     val metadata: Map<String, Any?>
 
     val ignorePitching: Boolean
+    val hideWhenInternal: Boolean
     val stretchBehavior: StretchBehavior
 
     constructor(obj: CuePointerObject, starSubstitution: String?) {
@@ -50,6 +51,7 @@ class CuePointer {
         track = obj.track
         metadata = obj.metadata ?: mapOf()
         ignorePitching = obj.ignorePitching
+        hideWhenInternal = obj.hideWhenInternal
         stretchBehavior = obj.stretchBehavior
     }
 
@@ -58,7 +60,7 @@ class CuePointer {
     constructor(id: String, beat: Float, duration: Float = 0f, semitone: Int = 0, track: Int = 0,
                 volume: Int = IVolumetric.DEFAULT_VOLUME,
                 metadata: Map<String, Any?> = mapOf(),
-                ignorePitching: Boolean = false, stretchBehavior: StretchBehavior = StretchBehavior.stay) {
+                ignorePitching: Boolean = false, hideWhenInternal: Boolean = false, stretchBehavior: StretchBehavior = StretchBehavior.stay) {
         this.id = id
         this.beat = beat
         this.backingDuration = duration
@@ -67,6 +69,7 @@ class CuePointer {
         this.volume = volume.coerceAtLeast(0)
         this.metadata = metadata
         this.ignorePitching = ignorePitching
+        this.hideWhenInternal = hideWhenInternal
         this.stretchBehavior = stretchBehavior
     }
     
@@ -80,12 +83,13 @@ class CuePointer {
             it.track = this.track
             it.metadata = this.metadata
             it.ignorePitching = this.ignorePitching
+            it.hideWhenInternal = this.hideWhenInternal
             it.stretchBehavior = this.stretchBehavior
         }
     }
 
     fun copy(id: String = this.id, beat: Float = this.beat, duration: Float = this.duration, semitone: Int = this.semitone, track: Int = this.track,
              volume: Int = this.volume,
-             metadata: Map<String, Any?> = this.metadata): CuePointer = CuePointer(id, beat, duration, semitone, track, volume, metadata, ignorePitching, stretchBehavior)
+             metadata: Map<String, Any?> = this.metadata): CuePointer = CuePointer(id, beat, duration, semitone, track, volume, metadata, ignorePitching, hideWhenInternal, stretchBehavior)
 
 }

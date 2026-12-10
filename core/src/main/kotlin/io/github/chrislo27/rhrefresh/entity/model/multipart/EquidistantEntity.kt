@@ -44,6 +44,7 @@ class EquidistantEntity(remix: Remix, datamodel: Equidistant)
                     this@apply.bounds.width = this@EquidistantEntity.bounds.width
                 }
                 this.ignorePitching = pointer.ignorePitching
+                this.hideWhenInternal = pointer.hideWhenInternal
             } ?: error("Object with id ${pointer.id} not found")
         }
         this.bounds.width = datamodel.duration

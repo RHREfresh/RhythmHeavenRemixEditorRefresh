@@ -24,6 +24,7 @@ interface IRepitchable {
     var semitone: Int
     val canBeRepitched: Boolean
     val ignorePitching: Boolean
+    val hideWhenInternal: Boolean
     val semitoneRange: IntRange
         get() = DEFAULT_RANGE
     val rangeWrapsAround: Boolean

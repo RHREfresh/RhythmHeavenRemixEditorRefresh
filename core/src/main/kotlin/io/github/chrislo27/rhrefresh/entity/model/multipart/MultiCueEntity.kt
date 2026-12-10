@@ -12,6 +12,7 @@ import io.github.chrislo27.rhrefresh.sfxdb.SFXDatabase
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.MultiCue
 import io.github.chrislo27.rhrefresh.theme.Theme
 import io.github.chrislo27.rhrefresh.track.Remix
+import kotlin.math.roundToInt
 
 
 class MultiCueEntity(remix: Remix, datamodel: MultiCue)
@@ -102,6 +103,7 @@ class MultiCueEntity(remix: Remix, datamodel: MultiCue)
                 entity.bounds.width = currentEnd - currentStart
             }
             entity.ignorePitching = pointer.ignorePitching
+            entity.hideWhenInternal = pointer.hideWhenInternal
             internal.add(entity)
         }
         // Re-set semitone and volume so it takes effect in the internals

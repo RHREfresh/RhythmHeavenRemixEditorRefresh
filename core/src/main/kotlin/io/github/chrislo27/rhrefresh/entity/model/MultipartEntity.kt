@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.math.Rectangle
 import io.github.chrislo27.rhrefresh.RHREfreshApplication
 import io.github.chrislo27.rhrefresh.editor.Editor
+import io.github.chrislo27.rhrefresh.editor.Tool
 import io.github.chrislo27.rhrefresh.entity.Entity
 import io.github.chrislo27.rhrefresh.undoredo.ReversibleAction
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.ContainerModel
@@ -169,9 +170,15 @@ abstract class MultipartEntity<out M>(remix: Remix, datamodel: M)
             val batchColor = batch.color
             batch.setColor(batchColor.r, batchColor.g, batchColor.b, batchColor.a * 0.6f)
             internal.forEach {
-                batch.drawRect(it.bounds.x + lerpDifference.x, it.bounds.y + lerpDifference.y,
-                               it.bounds.width, it.bounds.height,
-                               editor.toScaleX(BORDER), editor.toScaleY(BORDER))
+                if (
+                    !it.hideWhenInternal ||
+                    editor.currentTool == Tool.MULTIPART_SPLIT
+                    )
+                {
+                    batch.drawRect(it.bounds.x + lerpDifference.x, it.bounds.y + lerpDifference.y,
+                        it.bounds.width, it.bounds.height,
+                        editor.toScaleX(BORDER), editor.toScaleY(BORDER))
+                }
             }
         }
     }

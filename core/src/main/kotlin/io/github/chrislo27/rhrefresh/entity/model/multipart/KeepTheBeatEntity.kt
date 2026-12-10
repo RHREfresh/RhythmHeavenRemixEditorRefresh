@@ -68,6 +68,7 @@ class KeepTheBeatEntity(remix: Remix, datamodel: KeepTheBeat)
                     this@apply.bounds.width = pointer.duration
                 }
                 this.ignorePitching = pointer.ignorePitching
+                this.hideWhenInternal = pointer.hideWhenInternal
             } ?: error("Missing object ${pointer.id} while trying to populate keep the beat ${datamodel.id}")
 
             index++
