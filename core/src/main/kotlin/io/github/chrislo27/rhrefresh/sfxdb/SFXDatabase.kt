@@ -12,7 +12,6 @@ import io.github.chrislo27.rhrefresh.modding.ModdingMetadata
 import io.github.chrislo27.rhrefresh.playalong.PlayalongChars
 import io.github.chrislo27.rhrefresh.playalong.PlayalongInput
 import io.github.chrislo27.rhrefresh.playalong.PlayalongMethod
-import io.github.chrislo27.rhrefresh.sfxdb.CuePickerBehavior
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.ContainerModel
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.Datamodel
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.PickerName
@@ -171,11 +170,36 @@ object SFXDatabase : Disposable {
 
         private val objectMapper: ObjectMapper = JsonHandler.createObjectMapper(false)
 
+        private fun searchSfxFolder(baseFile:File, isCustom:Boolean): List<FileHandle>{
+            val list: MutableList<FileHandle> =  mutableListOf()
+            var hasSubfolders = false
+            var isPack = false
+            if(baseFile.exists() && baseFile.isDirectory){
+                for(file in baseFile.listFiles()!!){
+                    val datajson = file.resolve(DATA_JSON_FILENAME)
+                    if(file.isDirectory && datajson.exists() && datajson.isFile){
+                        // Data file found, we add!
+                        list.add(FileHandle(file))
+                        isPack = true
+                    } else if(file.isDirectory){
+                        // Data file not found, but it's a folder, we search deeper inside
+                        list.addAll(searchSfxFolder(file, isCustom))
+                        hasSubfolders = true
+                    }
+                }
+                //No subfolder, is not a pack, and searching for custom packs? Then we add as a dataless folder
+                if(!hasSubfolders && !isPack && isCustom){
+                    list.add(FileHandle(baseFile))
+                }
+            }
+            return list
+        }
         private val folders: List<SFXDirectory> by lazy {
-            val list = SFX_FOLDER.list { fh ->
-                val datajson = fh.resolve(DATA_JSON_FILENAME)
-                fh.isDirectory && datajson.exists() && datajson.isFile
-            }.toList()
+            val list: List<FileHandle> =  searchSfxFolder(SFX_FOLDER.file(), false)
+//            val list = SFX_FOLDER.list { fh ->
+//                val datajson = fh.resolve(DATA_JSON_FILENAME)
+//                fh.isDirectory && datajson.exists() && datajson.isFile
+//            }.toList()
 
             if (list.isEmpty()) {
                 error("No valid sfx folders with $DATA_JSON_FILENAME inside found")
@@ -184,22 +208,7 @@ object SFXDatabase : Disposable {
             CUSTOM_SFX_FOLDER.mkdirs()
             CUSTOM_SFX_FOLDER.child("README_SFX.txt").writeString(CustomSoundNotice.getNotice(), false,
                                                                   "UTF-8")
-            val custom = if (RHREfresh.disableCustomSounds) emptyList() else CUSTOM_SFX_FOLDER.list { fh ->
-                fh.isDirectory
-            }.mapNotNull {
-                if (it.child("data.json").exists()) {
-                    return@mapNotNull it
-                }
-                val sfx = it.list { file: File ->
-                    file.extension in RHREfresh.SUPPORTED_DECODING_SOUND_TYPES
-                }
-    
-                if (sfx.isEmpty()) {
-                    return@mapNotNull null
-                } else {
-                    return@mapNotNull it
-                }
-            }.toList()
+            val custom = if (RHREfresh.disableCustomSounds) emptyList() else searchSfxFolder(CUSTOM_SFX_FOLDER.file(), true)
 
             list.map { SFXDirectory(it, false, it.child(DATA_JSON_FILENAME)) } +
                     custom.map { SFXDirectory(it, true, it.child(DATA_JSON_FILENAME)) }
