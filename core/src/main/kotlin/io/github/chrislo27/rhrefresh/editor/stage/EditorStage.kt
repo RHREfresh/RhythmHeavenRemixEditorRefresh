@@ -1468,6 +1468,7 @@ class EditorStage(parent: UIElement<EditorScreen>?,
                 this.tooltipTextIsLocalizationKey = true
                 this.location.set(screenWidth = size,
                     screenX = 1f- (size * 3 + padding * 2))
+                this.enabled = false // TODO implement manual and remove this
             }
             buttonBarStage.elements += manualButton
 
