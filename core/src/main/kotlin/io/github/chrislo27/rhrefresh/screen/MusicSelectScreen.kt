@@ -152,12 +152,6 @@ class MusicSelectScreen(main: RHREfreshApplication)
                 }
             }
         }.apply {
-            for(tempoChange in editor.remix.tempos.map) {
-                if (tempoChange.value.immutable) {
-                    globalTempoChangeId = tempoChange.key as Float
-                    this.text = tempoChange.value.bpm.toString()
-                }
-            }
             this.background = true
             this.visible = false
             this.location.set(screenX = 0.25f, screenWidth = 0.24f, screenHeight = 0.10f)
@@ -212,6 +206,7 @@ class MusicSelectScreen(main: RHREfreshApplication)
         stage.centreStage.elements += musicStartFieldLabel
 
         stage.updatePositions()
+        updateGlobalTempoChange()
         updateLabels(null)
     }
 
@@ -222,6 +217,15 @@ class MusicSelectScreen(main: RHREfreshApplication)
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             stage.onBackButtonClick()
+        }
+    }
+
+    fun updateGlobalTempoChange(){
+        for(tempoChange in editor.remix.tempos.map) {
+            if (tempoChange.value.immutable) {
+                globalTempoChangeId = tempoChange.key as Float
+                tempoField.text = tempoChange.value.bpm.toString()
+            }
         }
     }
 
@@ -238,6 +242,7 @@ class MusicSelectScreen(main: RHREfreshApplication)
                         val newInitialDirectory = if (!file.isDirectory) file.parentFile else file
                         persistDirectory(main, PreferenceKeys.FILE_CHOOSER_MUSIC, newInitialDirectory)
                         try {
+                            updateGlobalTempoChange()
                             updateLabels(null)
                             val handle = FileHandle(file)
                             val musicData = MusicData(handle, editor.remix)
@@ -312,6 +317,7 @@ class MusicSelectScreen(main: RHREfreshApplication)
 
     override fun show() {
         super.show()
+        updateGlobalTempoChange()
         updateLabels()
         if (editor.remix.music == null) {
             openPicker()
