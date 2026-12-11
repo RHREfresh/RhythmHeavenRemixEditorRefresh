@@ -133,6 +133,11 @@ class GitUpdateScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfreshAppl
                     gitConfig = gitConfig.replace("chrislo27","RHREfresh")
                     RHREfresh.RHREFRESH_FOLDER.child("sfx/.git/config").writeString(gitConfig, false)
                 }
+                // Disabling the dev branch (it ended up not being a good idea)
+                if(main.preferences.getBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH)){
+                    GitHelper.switchBranch("origin/"+RHREfresh.MASTER_DATABASE_BRANCH)
+                    main.preferences.putBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH, false)
+                }
                 GitHelper.ensureRemoteExists()
                 GitHelper.fetchOrClone(GitScreenProgressMonitor(this@GitUpdateScreen, !GitHelper.doesGitFolderExist()))
                 repoStatus = RepoStatus.DONE

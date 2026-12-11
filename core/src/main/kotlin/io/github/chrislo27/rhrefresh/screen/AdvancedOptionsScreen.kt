@@ -59,11 +59,11 @@ class AdvancedOptionsScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfre
 
     private val moddingGameLabel: TextLabel<AdvancedOptionsScreen>
     private val moddingGameWarningLabel: TextLabel<AdvancedOptionsScreen>
-    private val sfxDbWarningLabel: TextLabel<AdvancedOptionsScreen>
+//    private val sfxDbWarningLabel: TextLabel<AdvancedOptionsScreen>
     private var seconds = 0f
 
     private val reloadMetadataButton: Button<AdvancedOptionsScreen>
-    private val switchSFXDBButton: Button<AdvancedOptionsScreen>
+//    private val switchSFXDBButton: Button<AdvancedOptionsScreen>
     private val ffmpegExecutableButton: Button<AdvancedOptionsScreen>
 
     private var isChooserOpen = false
@@ -363,59 +363,59 @@ class AdvancedOptionsScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfre
                               screenHeight = buttonHeight * 0.2f)
         }
 
-        // Change SFXDB update path
-        switchSFXDBButton = object : Button<AdvancedOptionsScreen>(palette, centre, centre) {
-            private val textLabel: TextLabel<AdvancedOptionsScreen>
-                get() = labels.first() as TextLabel
+        // Change SFXDB branch (to be changed to a text select)
+//        switchSFXDBButton = object : Button<AdvancedOptionsScreen>(palette, centre, centre) {
+//            private val textLabel: TextLabel<AdvancedOptionsScreen>
+//                get() = labels.first() as TextLabel
+//
+//            override fun onLeftClick(xPercent: Float, yPercent: Float) {
+//                super.onLeftClick(xPercent, yPercent)
+//                if (main.preferences.getBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH)) {
+//                    //Switching to RELEASE
+//                    main.preferences.putBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH, false)
+//                    RHREfresh.DATABASE_BRANCH = RHREfresh.MASTER_DATABASE_BRANCH
+//                    textLabel.text = Localization["screen.advOptions.sfxdb.updatePath", "RELEASE"]
+//                    GitHelper.switchBranch("origin/"+RHREfresh.MASTER_DATABASE_BRANCH)
+//                } else {
+//                    //Switching to DEV
+//                    main.preferences.putBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH, true)
+//                    RHREfresh.DATABASE_BRANCH = RHREfresh.DEV_DATABASE_BRANCH
+//                    textLabel.text = Localization["screen.advOptions.sfxdb.updatePath", "DEV"]
+//                    GitHelper.switchBranch("origin/"+RHREfresh.DEV_DATABASE_BRANCH)
+//                }
+//                didChangeSfxDbPreferences = true
+//            }
+//        }.apply {
+//            this.addLabel(TextLabel(palette, this, this.stage).apply {
+//                this.isLocalizationKey = false
+//                this.textWrapping = false
+//                this.fontScaleMultiplier = 0.8f
+//                this.text = if (main.preferences.getBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH)) {
+//                    Localization["screen.advOptions.sfxdb.updatePath", "DEV"]
+//                } else {
+//                    Localization["screen.advOptions.sfxdb.updatePath", "RELEASE"]
+//                }
+//            })
+//
+//            this.location.set(screenX = 1f - (padding + buttonWidth),
+//                screenY = padding * 7 + buttonHeight * 6,
+//                screenWidth = buttonWidth,
+//                screenHeight = buttonHeight*2)
+//        }
+//        centre.elements += switchSFXDBButton
 
-            override fun onLeftClick(xPercent: Float, yPercent: Float) {
-                super.onLeftClick(xPercent, yPercent)
-                if (main.preferences.getBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH)) {
-                    //Switching to RELEASE
-                    main.preferences.putBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH, false)
-                    RHREfresh.DATABASE_BRANCH = RHREfresh.MASTER_DATABASE_BRANCH
-                    textLabel.text = Localization["screen.advOptions.sfxdb.updatePath", "RELEASE"]
-                    GitHelper.switchBranch("origin/"+RHREfresh.MASTER_DATABASE_BRANCH)
-                } else {
-                    //Switching to DEV
-                    main.preferences.putBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH, true)
-                    RHREfresh.DATABASE_BRANCH = RHREfresh.DEV_DATABASE_BRANCH
-                    textLabel.text = Localization["screen.advOptions.sfxdb.updatePath", "DEV"]
-                    GitHelper.switchBranch("origin/"+RHREfresh.DEV_DATABASE_BRANCH)
-                }
-                didChangeSfxDbPreferences = true
-            }
-        }.apply {
-            this.addLabel(TextLabel(palette, this, this.stage).apply {
-                this.isLocalizationKey = false
-                this.textWrapping = false
-                this.fontScaleMultiplier = 0.8f
-                this.text = if (main.preferences.getBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH)) {
-                    Localization["screen.advOptions.sfxdb.updatePath", "DEV"]
-                } else {
-                    Localization["screen.advOptions.sfxdb.updatePath", "RELEASE"]
-                }
-            })
-
-            this.location.set(screenX = 1f - (padding + buttonWidth),
-                screenY = padding * 7 + buttonHeight * 6,
-                screenWidth = buttonWidth,
-                screenHeight = buttonHeight*2)
-        }
-        centre.elements += switchSFXDBButton
-
-        sfxDbWarningLabel = TextLabel(palette, centre, centre).apply {
-            this.isLocalizationKey = true
-            this.text = "screen.advOptions.sfxdb.updatePath.caution"
-            this.textWrapping = false
-            this.fontScaleMultiplier = 0.85f
-            this.textAlign = Align.top or Align.center
-            this.location.set(screenX = 1f - (padding + buttonWidth),
-                screenY = padding * 6 + buttonHeight * 5,
-                screenWidth = buttonWidth,
-                screenHeight = buttonHeight)
-        }
-        centre.elements += sfxDbWarningLabel
+//        sfxDbWarningLabel = TextLabel(palette, centre, centre).apply {
+//            this.isLocalizationKey = true
+//            this.text = "screen.advOptions.sfxdb.updatePath.caution"
+//            this.textWrapping = false
+//            this.fontScaleMultiplier = 0.85f
+//            this.textAlign = Align.top or Align.center
+//            this.location.set(screenX = 1f - (padding + buttonWidth),
+//                screenY = padding * 6 + buttonHeight * 5,
+//                screenWidth = buttonWidth,
+//                screenHeight = buttonHeight)
+//        }
+//        centre.elements += sfxDbWarningLabel
 
 
         // Disable time stretching
@@ -443,7 +443,7 @@ class AdvancedOptionsScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfre
             }
 
             this.location.set(screenX = 1f - (padding + buttonWidth),
-                screenY = padding * 3 + buttonHeight * 2,
+                screenY = padding * 8 + buttonHeight * 7,
                 screenWidth = buttonWidth-padding-(buttonWidth * 0.085f),
                 screenHeight = buttonHeight)
             this.enabled = FFmpeg.isSupported
@@ -452,7 +452,7 @@ class AdvancedOptionsScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfre
         ffmpegExecutableButton = Button(palette, centre, centre).apply {
 
             this.location.set(screenX = 1f-(buttonWidth * 0.085f)-padding,
-                screenY = padding * 3 + buttonHeight * 2,
+                screenY = padding * 8 + buttonHeight * 7,
                 screenWidth = buttonWidth * 0.09f,
                 screenHeight = buttonHeight)
 

@@ -281,12 +281,8 @@ class OpenRemixScreen(main: RHREfreshApplication)
                             goodBad(if (remixType != RemixType.RHRE3) "0" else missingAssets.second.toString(),
                                     missingAssets.second > 0, "RED")]
                 }
-                if ((wasDevBranch && !main.preferences.getBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH, false))
-                    && RHREfresh.DATABASE_CURRENT_COMMIT != remix.databaseVersionCommit) {
+                if (wasDevBranch && RHREfresh.DATABASE_CURRENT_COMMIT != remix.databaseVersionCommit) {
                     mainLabel.text += "\n\n" + Localization["screen.open.devDatabase"]
-                } else if ((wasDevBranch && main.preferences.getBoolean(PreferenceKeys.ADVOPT_SFXDB_USE_DEV_BRANCH, false))
-                    && RHREfresh.DATABASE_CURRENT_COMMIT != remix.databaseVersionCommit) {
-                    mainLabel.text += "\n\n" + Localization["screen.open.differentCommit"]
                 }
                 if (SFXDatabase.data.version < remix.databaseVersion)  {
                     mainLabel.text += "\n\n" + Localization["screen.open.oldDatabase"]
