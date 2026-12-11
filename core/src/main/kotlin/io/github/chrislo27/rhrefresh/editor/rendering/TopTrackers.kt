@@ -110,10 +110,10 @@ fun Editor.renderTopTrackers(batch: SpriteBatch, beatRange: IntRange, trackYOffs
     if (remix.playState != PlayState.STOPPED) {
         val position = getApparentPlaybackTrackerPos()
         val swing = remix.tempos.swingAt(remix.beat)
-        val isSwing = swing != Swing.STRAIGHT
+        val isSwing = swing.ratio != Swing.MIN_SWING
         renderAboveTracker(if (isSwing) {
             swing.getNoteSymbol()
-        } else {null}, if (false) { // TODO decide on how to display swing info
+        } else {null}, if (isSwing) {
             swing.getSwingName()
         } else {null},
             0,
