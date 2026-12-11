@@ -37,6 +37,7 @@ class VisualSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCa
 
     private var backgroundOnly = false
     private val menuBgButton: Button<InfoScreen>
+    private val swingWarning: TextLabel<InfoScreen>
 
 
     init {
@@ -220,11 +221,21 @@ class VisualSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCa
             override fun onLeftClick(xPercent: Float, yPercent: Float) {
                 super.onLeftClick(xPercent, yPercent)
                 cycle(1)
+                swingWarning.visible = if(main.settings.swingBehaviour == SwingBehaviour.LINEAR_PLAYBACK){
+                    true
+                } else{
+                    false
+                }
             }
 
             override fun onRightClick(xPercent: Float, yPercent: Float) {
                 super.onRightClick(xPercent, yPercent)
                 cycle(-1)
+                swingWarning.visible = if(main.settings.swingBehaviour == SwingBehaviour.LINEAR_PLAYBACK){
+                    true
+                } else{
+                    false
+                }
             }
 
             init {
@@ -239,6 +250,25 @@ class VisualSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCa
                 screenHeight = buttonHeight
             )
         }
+        swingWarning = TextLabel(palette, settings, settings).apply {
+            this.isLocalizationKey = true
+            this.text = "swingBehaviour.linearSwingWarning"
+            this.textWrapping = false
+            this.fontScaleMultiplier = 0.85f
+            this.textAlign = Align.top or Align.center
+            this.visible = if(main.settings.swingBehaviour == SwingBehaviour.LINEAR_PLAYBACK){
+                true
+            } else{
+                false
+            }
+            this.location.set(
+                screenX = padding,
+                screenY = padding * 3 + buttonHeight,
+                screenWidth = buttonWidth,
+                screenHeight = buttonHeight
+            )
+        }
+        settings.elements += swingWarning
 
         // Subtitle order
         settings.elements += object : TrueCheckbox<InfoScreen>(palette, settings, settings) {
