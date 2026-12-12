@@ -31,6 +31,7 @@ abstract class UIElement<S : ToolboksScreen<*, *>>(val parent: UIElement<S>?, pr
     var hoverTime: Float = 0f
 
     var leftClickAction: (UIElement<S>.(xPercent: Float, yPercent: Float) -> Unit)? = null
+    var leftPressAction: (UIElement<S>.(xPercent: Float, yPercent: Float) -> Unit)? = null
     var rightClickAction: (UIElement<S>.(xPercent: Float, yPercent: Float) -> Unit)? = null
 
     open var tooltipText: String? = null
@@ -53,6 +54,10 @@ abstract class UIElement<S : ToolboksScreen<*, *>>(val parent: UIElement<S>?, pr
 
     open fun onLeftClick(xPercent: Float, yPercent: Float) {
         leftClickAction?.invoke(this, xPercent, yPercent)
+    }
+
+    open fun onLeftPress(xPercent: Float, yPercent: Float) {
+        leftPressAction?.invoke(this, xPercent, yPercent)
     }
 
     open fun onRightClick(xPercent: Float, yPercent: Float) {
@@ -92,7 +97,13 @@ abstract class UIElement<S : ToolboksScreen<*, *>>(val parent: UIElement<S>?, pr
     override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
         if (canBeClickedOn() && visible && isMouseOver()) {
             wasClickedOn = true
+            if (button == Input.Buttons.LEFT) {
+                val percentX = (stage.camera.getInputX() - location.realX) / location.realWidth
+                val percentY = (stage.camera.getInputY() - location.realY) / location.realHeight
+                onLeftPress(percentX, percentY)
+            }
             return true
+
         }
 
         return false
