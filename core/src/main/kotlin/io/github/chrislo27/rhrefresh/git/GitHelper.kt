@@ -72,11 +72,15 @@ object GitHelper {
         }
     }
 
-    fun pull() {
-        Toolboks.LOGGER.info("Pulling...")
+    fun fetch(branch: String){
         temporarilyUseRepo(true) {
             val git = Git(this)
-            val result = git.pull().call()
+            val result = git.fetch()
+                .setRemote("origin")
+                .setRefSpecs(
+                    RefSpec("refs/heads/$branch:refs/remotes/origin/$branch"))
+                .setCheckFetchedObjects(true)
+                .call()
         }
     }
 

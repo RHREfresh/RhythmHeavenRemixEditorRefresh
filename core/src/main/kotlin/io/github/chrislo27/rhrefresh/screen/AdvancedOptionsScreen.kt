@@ -429,19 +429,19 @@ class AdvancedOptionsScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfre
                 if(this.text.isBlank()){
                     main.preferences.putString(PreferenceKeys.ADVOPT_SFXDB_CURRENT_BRANCH, RHREfresh.MASTER_DATABASE_BRANCH)
                     RHREfresh.DATABASE_BRANCH = RHREfresh.MASTER_DATABASE_BRANCH
-                    GitHelper.switchBranch("master")
+                    GitHelper.switchBranch("origin/master")
+                    sfxDbBranchLabel.text = Localization["screen.advOptions.sfxdb.updatePath.done"]
                     didChangeSfxDbPreferences = true
                 } else{
                     //We attempt a switch to a new branch
-                    GitHelper.fetchOrClone()
-                    GitHelper.pull()
                     try{
+                        GitHelper.fetch(this.text)
                         GitHelper.switchBranch("origin/"+this.text)
                         main.preferences.putString(PreferenceKeys.ADVOPT_SFXDB_CURRENT_BRANCH, this.text)
                         RHREfresh.DATABASE_BRANCH = this.text
                         didChangeSfxDbPreferences = true
                         sfxDbBranchLabel.text = Localization["screen.advOptions.sfxdb.updatePath.done"]
-                    } catch(e: RefNotFoundException){
+                    } catch(e: Exception){
                         e.printStackTrace()
                         sfxDbBranchLabel.text = Localization["screen.advOptions.sfxdb.updatePath.error", this.text]
                     }
