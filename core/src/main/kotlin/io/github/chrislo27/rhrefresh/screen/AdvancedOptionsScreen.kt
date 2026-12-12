@@ -25,6 +25,8 @@ import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
 import io.github.chrislo27.rhrefresh.soundsystem.SoundCache
 import io.github.chrislo27.rhrefresh.stage.GenericStage
 import io.github.chrislo27.rhrefresh.stage.TrueCheckbox
+import io.github.chrislo27.rhrefresh.track.tracker.TrackerValueChange
+import io.github.chrislo27.rhrefresh.track.tracker.tempo.TempoChange
 import io.github.chrislo27.rhrefresh.util.FadeIn
 import io.github.chrislo27.rhrefresh.util.FadeOut
 import io.github.chrislo27.rhrefresh.util.TinyFDWrapper
@@ -38,12 +40,14 @@ import io.github.chrislo27.toolboks.registry.ScreenRegistry
 import io.github.chrislo27.toolboks.transition.TransitionScreen
 import io.github.chrislo27.toolboks.ui.Button
 import io.github.chrislo27.toolboks.ui.ImageLabel
+import io.github.chrislo27.toolboks.ui.TextField
 import io.github.chrislo27.toolboks.ui.TextLabel
 import io.github.chrislo27.toolboks.ui.UIElement
 import io.github.chrislo27.toolboks.util.gdxutils.fillRect
 import io.github.chrislo27.toolboks.util.gdxutils.getInputX
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import org.eclipse.jgit.api.errors.RefNotFoundException
 import java.awt.Desktop
 import java.io.File
 import kotlin.system.measureNanoTime
@@ -59,12 +63,14 @@ class AdvancedOptionsScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfre
 
     private val moddingGameLabel: TextLabel<AdvancedOptionsScreen>
     private val moddingGameWarningLabel: TextLabel<AdvancedOptionsScreen>
-//    private val sfxDbWarningLabel: TextLabel<AdvancedOptionsScreen>
+    private val sfxDbWarningLabel: TextLabel<AdvancedOptionsScreen>
+    private val sfxDbBranchLabel: TextLabel<AdvancedOptionsScreen>
     private var seconds = 0f
 
     private val reloadMetadataButton: Button<AdvancedOptionsScreen>
-//    private val switchSFXDBButton: Button<AdvancedOptionsScreen>
     private val ffmpegExecutableButton: Button<AdvancedOptionsScreen>
+
+    private val switchSFXDBField: TextField<AdvancedOptionsScreen>
 
     private var isChooserOpen = false
         set(value) {
@@ -404,18 +410,67 @@ class AdvancedOptionsScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfre
 //        }
 //        centre.elements += switchSFXDBButton
 
-//        sfxDbWarningLabel = TextLabel(palette, centre, centre).apply {
-//            this.isLocalizationKey = true
-//            this.text = "screen.advOptions.sfxdb.updatePath.caution"
-//            this.textWrapping = false
-//            this.fontScaleMultiplier = 0.85f
-//            this.textAlign = Align.top or Align.center
-//            this.location.set(screenX = 1f - (padding + buttonWidth),
-//                screenY = padding * 6 + buttonHeight * 5,
-//                screenWidth = buttonWidth,
-//                screenHeight = buttonHeight)
-//        }
-//        centre.elements += sfxDbWarningLabel
+        sfxDbBranchLabel = TextLabel(palette, centre, centre).apply {
+            this.isLocalizationKey = false
+            this.text = Localization["screen.advOptions.sfxdb.updatePath"]
+            this.textWrapping = false
+            this.fontScaleMultiplier = 0.85f
+            this.textAlign = Align.top or Align.center
+            this.location.set(screenX = 1f - (padding + buttonWidth),
+                screenY = padding * 7 + buttonHeight * 6,
+                screenWidth = buttonWidth,
+                screenHeight = buttonHeight)
+        }
+        centre.elements += sfxDbBranchLabel
+
+        switchSFXDBField = object: TextField<AdvancedOptionsScreen>(palette, centre, centre) {
+            override fun onEnterPressed(): Boolean{
+                super.onEnterPressed()
+                if(this.text.isBlank()){
+                    main.preferences.putString(PreferenceKeys.ADVOPT_SFXDB_CURRENT_BRANCH, RHREfresh.MASTER_DATABASE_BRANCH)
+                    RHREfresh.DATABASE_BRANCH = RHREfresh.MASTER_DATABASE_BRANCH
+                    GitHelper.switchBranch("master")
+                    didChangeSfxDbPreferences = true
+                } else{
+                    //We attempt a switch to a new branch
+                    GitHelper.fetchOrClone()
+                    try{
+                        GitHelper.switchBranch("origin/"+this.text)
+                        main.preferences.putString(PreferenceKeys.ADVOPT_SFXDB_CURRENT_BRANCH, this.text)
+                        RHREfresh.DATABASE_BRANCH = this.text
+                        didChangeSfxDbPreferences = true
+                        sfxDbBranchLabel.text = Localization["screen.advOptions.sfxdb.updatePath.done"]
+                    } catch(e: RefNotFoundException){
+                        e.printStackTrace()
+                        sfxDbBranchLabel.text = Localization["screen.advOptions.sfxdb.updatePath.error", this.text]
+                    }
+                }
+                return true
+            }
+        }.apply {
+            this.textWhenEmpty = "master"
+            this.textWhenEmptyColor = Color.LIGHT_GRAY
+            this.background = true
+            this.visible = true
+            this.location.set(screenX = 1f - (padding + buttonWidth),
+                screenY = padding * 6 + buttonHeight * 5,
+                screenWidth = buttonWidth,
+                screenHeight = buttonHeight)
+        }
+        centre.elements += switchSFXDBField
+
+        sfxDbWarningLabel = TextLabel(palette, centre, centre).apply {
+            this.isLocalizationKey = true
+            this.text = "screen.advOptions.sfxdb.updatePath.caution"
+            this.textWrapping = false
+            this.fontScaleMultiplier = 0.85f
+            this.textAlign = Align.top or Align.center
+            this.location.set(screenX = 1f - (padding + buttonWidth),
+                screenY = padding * 5 + buttonHeight * 4,
+                screenWidth = buttonWidth,
+                screenHeight = buttonHeight)
+        }
+        centre.elements += sfxDbWarningLabel
 
 
         // Disable time stretching

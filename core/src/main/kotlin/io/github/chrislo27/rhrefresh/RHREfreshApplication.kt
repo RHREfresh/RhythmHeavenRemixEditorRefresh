@@ -281,7 +281,7 @@ class RHREfreshApplication(logger: Logger, logToFile: File?)
             it.locale.locale.language == language
         } ?: Localization.bundles.first()
 
-        RHREfresh.DATABASE_BRANCH = "master"
+        RHREfresh.DATABASE_BRANCH = preferences.getString(PreferenceKeys.ADVOPT_SFXDB_CURRENT_BRANCH, "master")
 
         RHREfresh.DATABASE_CURRENT_COMMIT = preferences.getString(PreferenceKeys.DATABASE_VERSION+ RHREfresh.DATABASE_BRANCH+PreferenceKeys.DATABASE_VERSION_COMMIT, "")
         
