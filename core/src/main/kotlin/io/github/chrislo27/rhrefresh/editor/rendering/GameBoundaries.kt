@@ -3,9 +3,9 @@ package io.github.chrislo27.rhrefresh.editor.rendering
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import io.github.chrislo27.rhrefresh.editor.Editor
 
-fun Editor.renderGameBoundaryBg(batch: SpriteBatch, beatRange: IntRange) {
+fun Editor.renderGameBoundaryBg(editor: Editor, batch: SpriteBatch, beatRange: IntRange) {
     val squareHeight = remix.trackCount.toFloat()
-    val squareWidth = squareHeight / (Editor.ENTITY_WIDTH / Editor.ENTITY_HEIGHT)
+    val squareWidth = squareHeight / (Editor.ENTITY_WIDTH / Editor.ENTITY_HEIGHT) * editor.targetHorizontalScale
 
     remix.gameSections.values.forEach { section ->
         if (section.startBeat > beatRange.last || section.endBeat < beatRange.first)
