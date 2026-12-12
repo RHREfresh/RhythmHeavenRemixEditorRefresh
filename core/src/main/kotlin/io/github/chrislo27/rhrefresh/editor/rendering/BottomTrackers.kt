@@ -13,6 +13,7 @@ import io.github.chrislo27.rhrefresh.track.tracker.tempo.TempoChange
 import io.github.chrislo27.rhrefresh.util.Swing
 import io.github.chrislo27.rhrefresh.util.scaleFont
 import io.github.chrislo27.rhrefresh.util.unscaleFont
+import io.github.chrislo27.toolboks.i18n.Localization
 import io.github.chrislo27.toolboks.registry.AssetRegistry
 import io.github.chrislo27.toolboks.util.gdxutils.*
 import kotlin.math.roundToInt
@@ -117,10 +118,10 @@ fun Editor.renderBottomTrackers(batch: SpriteBatch, beatRange: IntRange) {
                 val noteSymbol: String = it.swing.getNoteSymbol()
                 val swingName: String = it.swing.getSwingName()
 
-                if (tool == Tool.SWING) {
-                    borderedFont.color = getColorForTracker(it)
-                } else {
+                if (currentTracker == it) {
                     borderedFont.setColor(1f, 1f, 1f, 1f)
+                } else {
+                    borderedFont.color = getColorForTracker(it)
                 }
                 val y = remix.trackCount + 1f
                 borderedFont.drawCompressed(batch, swingName, it.beat, y, 2f * horizontalScale, Align.left)
@@ -129,6 +130,18 @@ fun Editor.renderBottomTrackers(batch: SpriteBatch, beatRange: IntRange) {
 
                 borderedFont.scaleMul(0.75f)
                 borderedFont.drawCompressed(batch, "${it.swing.ratio}%, $noteSymbol", it.beat, y + lh, 2f * horizontalScale, Align.left)
+                if (currentTracker == it && tool == Tool.SWING) {
+                    borderedFont.scaleMul(0.75f)
+                    borderedFont.drawCompressed(
+                        batch,
+                        Localization["tracker.swing.guide"],
+                        it.beat,
+                        y - lh * 1.5f,
+                        2f * horizontalScale,
+                        Align.left
+                    )
+                    borderedFont.scaleMul(1 / 0.75f)
+                }
                 borderedFont.scaleMul(1 / 0.75f)
             }
 
