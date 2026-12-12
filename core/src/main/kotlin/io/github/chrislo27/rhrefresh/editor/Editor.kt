@@ -534,7 +534,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 
         // game boundaries view (background)
         if (isGameBoundariesInViews) {
-            this.renderGameBoundaryBg(batch, beatRange)
+            this.renderGameBoundaryBg(this, batch, beatRange)
         }
 
         // entities
