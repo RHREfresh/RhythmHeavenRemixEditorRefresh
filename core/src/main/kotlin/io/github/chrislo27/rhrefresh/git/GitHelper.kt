@@ -72,6 +72,14 @@ object GitHelper {
         }
     }
 
+    fun pull() {
+        Toolboks.LOGGER.info("Pulling...")
+        temporarilyUseRepo(true) {
+            val git = Git(this)
+            val result = git.pull().call()
+        }
+    }
+
     fun fetchOrClone(progressMonitor: ProgressMonitor = NullProgressMonitor.INSTANCE) {
         if (!doesGitFolderExist())
         {

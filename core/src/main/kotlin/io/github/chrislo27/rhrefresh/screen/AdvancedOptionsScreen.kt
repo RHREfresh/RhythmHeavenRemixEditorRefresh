@@ -434,6 +434,7 @@ class AdvancedOptionsScreen(main: RHREfreshApplication) : ToolboksScreen<RHREfre
                 } else{
                     //We attempt a switch to a new branch
                     GitHelper.fetchOrClone()
+                    GitHelper.pull()
                     try{
                         GitHelper.switchBranch("origin/"+this.text)
                         main.preferences.putString(PreferenceKeys.ADVOPT_SFXDB_CURRENT_BRANCH, this.text)
