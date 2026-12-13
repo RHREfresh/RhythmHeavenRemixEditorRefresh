@@ -133,15 +133,22 @@ abstract class MultipartEntity<out M>(remix: Remix, datamodel: M)
         }
     }
 
-    fun createSplittingAction(): ReversibleAction<Remix> {
+    fun createSplittingAction(editor: Editor): ReversibleAction<Remix> {
         return object : ReversibleAction<Remix> {
 
             val original = this@MultipartEntity
             val internalCache = internal.toList()
+            val wasSelected = original in editor.selection
 
             override fun redo(context: Remix) {
                 context.removeEntity(original, false)
                 context.addEntities(internalCache, false)
+
+                if (wasSelected) {
+                    editor.selection = editor.selection.filterNot { it == original }
+                    //editor.selection += internalCache
+                }
+
                 internalCache.forEach {
                     it.updateInterpolation(true)
                 }
@@ -150,6 +157,11 @@ abstract class MultipartEntity<out M>(remix: Remix, datamodel: M)
             override fun undo(context: Remix) {
                 context.removeEntities(internalCache, false)
                 context.addEntity(original)
+                if (wasSelected) {
+                    //editor.selection = editor.selection.filterNot { it in internalCache }
+                    editor.selection += original
+
+                }
                 original.updateInterpolation(true)
             }
 

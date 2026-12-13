@@ -1711,7 +1711,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                     val firstMultipart: MultipartEntity<*>? = getMultipartOnMouse()
                     if (firstMultipart != null && firstMultipart !is MultiCueEntity || firstMultipart?.canSplit == true) {
                         if (firstMultipart.canSplitWithoutColliding()) {
-                            remix.mutate(firstMultipart.createSplittingAction())
+                            remix.mutate(firstMultipart.createSplittingAction(this))
                         }
                     }
                 }
