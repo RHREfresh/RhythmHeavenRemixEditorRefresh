@@ -276,10 +276,10 @@ object SFXDatabase : Disposable {
 
             val cues = objectList.filterIsInstance<Cue>()
             val errors = mutableListOf<String>()
+
+
             objectList.forEach {
-                if(it.cuePickerBehavior == CuePickerBehavior.hide){
-                    it.hidden = true
-                }
+                it.hidden = it.cuePickerBehavior == CuePickerBehavior.hide
             }
             cues.forEach {
                 if (it.introSoundCue != null) {
