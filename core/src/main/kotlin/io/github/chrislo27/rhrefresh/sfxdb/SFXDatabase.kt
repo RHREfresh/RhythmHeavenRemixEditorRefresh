@@ -195,24 +195,41 @@ object SFXDatabase : Disposable {
             return list
         }
         private val folders: List<SFXDirectory> by lazy {
-            val list: List<FileHandle> =  searchSfxFolder(SFX_FOLDER.file(), false)
-//            val list = SFX_FOLDER.list { fh ->
-//                val datajson = fh.resolve(DATA_JSON_FILENAME)
-//                fh.isDirectory && datajson.exists() && datajson.isFile
-//            }.toList()
+            val mainGameList: List<FileHandle> =  searchSfxFolder(SFX_FOLDER.file(), false)
 
-            if (list.isEmpty()) {
+            if (mainGameList.isEmpty()) {
                 error("No valid sfx folders with $DATA_JSON_FILENAME inside found")
             }
 
             CUSTOM_SFX_FOLDER.mkdirs()
-            CUSTOM_SFX_FOLDER.child("README_SFX.txt").writeString(CustomSoundNotice.getNotice(), false,
-                                                                  "UTF-8")
-            val custom = if (RHREfresh.disableCustomSounds) emptyList() else searchSfxFolder(CUSTOM_SFX_FOLDER.file(), true)
+            CUSTOM_SFX_FOLDER.child("README_SFX.txt").writeString(CustomSoundNotice.getNotice(), false, "UTF-8")
 
-            list.map { SFXDirectory(it, false, it.child(DATA_JSON_FILENAME)) } +
-                    custom.map { SFXDirectory(it, true, it.child(DATA_JSON_FILENAME)) }
+            val customGameList = if (RHREfresh.disableCustomSounds) emptyList() else searchSfxFolder(CUSTOM_SFX_FOLDER.file(), true)
+
+            val customGameIDs = customGameList.mapNotNull { folder ->
+                val dataJson = folder.child(DATA_JSON_FILENAME)
+                if (!dataJson.exists()) {
+                    null
+                } else {
+                    objectMapper.readValue(dataJson.readString("UTF-8"), GameObject::class.java).id
+                }
+            }.toSet()
+
+            // don't load a main game if a custom game replaces it
+            val filteredGameList = mainGameList.filter { folder ->
+                val dataJson = folder.child(DATA_JSON_FILENAME)
+                val gameID = objectMapper.readValue(dataJson.readString("UTF-8"), GameObject::class.java).id
+
+                gameID !in customGameIDs
+            }
+
+            filteredGameList.map {
+                SFXDirectory(it, false, it.child(DATA_JSON_FILENAME))
+            } + customGameList.map {
+                SFXDirectory(it, true, it.child(DATA_JSON_FILENAME))
+            }
         }
+
         private val currentObjFh: FileHandle by lazy {
             GitHelper.SOUNDS_DIR.child("current.json")
         }
