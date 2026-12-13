@@ -105,10 +105,6 @@ class EditorStage(parent: UIElement<EditorScreen>?,
         private set
     lateinit var volumeButton: VolumeButton
         private set
-    lateinit var volumeImage: ImageLabel<EditorScreen>
-        private set
-    lateinit var volumeArrow: MovingArrow<EditorScreen>
-        private set
     lateinit var newsButton: NewsButton
         private set
     lateinit var jumpToField: JumpToField
@@ -1472,39 +1468,10 @@ class EditorStage(parent: UIElement<EditorScreen>?,
             }
             buttonBarStage.elements += manualButton
 
-            volumeButton = VolumeButton(editor, palette, buttonBarStage, buttonBarStage).apply{
+            buttonBarStage.elements += VolumeButton(editor, palette, buttonBarStage, buttonBarStage, size, padding).apply {
                 this.location.set(screenWidth = size,
                     screenX = 1f - (size * 4 + padding * 3))
-                this.leftClickAction = { _, _ ->
-                    val show = !volumeImage.visible
-                    volumeImage.visible = show
-                    volumeArrow.visible = show
-                }
             }
-            buttonBarStage.elements += volumeButton
-            volumeImage = ImageLabel(palette, buttonBarStage, buttonBarStage).apply {
-                this.renderType = ImageLabel.ImageRendering.RENDER_FULL
-                this.background = true
-                this.visible = false
-                this.image = TextureRegion(RHREfreshApplication.instance.volumeBar)
-                val endX = (size * 3 + padding * 3)
-                this.location.set(screenX = 1f - (size*6+endX),
-                    screenY = -1.125f,
-                    screenWidth = size*6)
-            }
-            buttonBarStage.elements += volumeImage
-            volumeArrow = MovingArrow(palette, buttonBarStage, buttonBarStage).apply {
-                this.location.set(volumeImage.location)
-                this.visible = false
-                this.percentage = main.preferences.getFloat(PreferenceKeys.SETTINGS_AUDIO_VOLUME, 1f)
-                this.onPercentageChange = {
-                    Toolboks.LOGGER.info("Gain set to "+ exp(6.908*it)/1000)
-                    BeadsSoundSystem.audioContext.out.gain = (exp(6.908*it)/1000).toFloat()
-                    main.preferences.putFloat(PreferenceKeys.SETTINGS_AUDIO_VOLUME, it)
-                    volumeButton.currentVolume = it
-                }
-            }
-            buttonBarStage.elements += volumeArrow
 
             buttonBarStage.elements += PresentationModeButton(editor, this@EditorStage, palette, buttonBarStage,
                                                               buttonBarStage).apply {
@@ -1611,7 +1578,7 @@ class EditorStage(parent: UIElement<EditorScreen>?,
                             (if (game.isCustom) "[CYAN]★[]" else "") +
                             (if (isVariant) game.name else game.gameGroup.name) +
                             (if (Toolboks.debugMode) "\n[LIGHT_GRAY]${game.id}[]" else "") +
-                            "\n[LIGHT_GRAY]${Localization["editor.favouriteToggle"]}[]" +
+                            //"\n[LIGHT_GRAY]${Localization["editor.favouriteToggle"]}[]" +
                             if (ModdingUtils.moddingToolsEnabled && (isVariant || isSingleInGameGroup())) {
                                 SFXDatabase.moddingMetadata.currentData.joinToStringFromData(game, null).takeIf { it.isNotEmpty() }?.let { "\n$it" } ?: ""
                             } else ("")
