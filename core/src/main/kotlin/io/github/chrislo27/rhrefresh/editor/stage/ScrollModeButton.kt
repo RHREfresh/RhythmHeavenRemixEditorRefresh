@@ -20,7 +20,7 @@ class ScrollModeButton(val editor: Editor, palette: UIPalette,
 
     companion object {
         private val texRegions: Map<ScrollMode, TextureRegion> by lazy {
-            ScrollMode.values().associate {
+            ScrollMode.entries.associate {
                 it to TextureRegion(AssetRegistry.get<Texture>(it.icon))
             }
         }
