@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.ScreenUtils
 import io.github.chrislo27.rhrefresh.PreferenceKeys
 import io.github.chrislo27.rhrefresh.RHREfresh
 import io.github.chrislo27.rhrefresh.editor.Editor
+import io.github.chrislo27.rhrefresh.editor.Editor.Companion.ENTITY_WIDTH
 import io.github.chrislo27.rhrefresh.entity.model.ModelEntity
 import io.github.chrislo27.rhrefresh.screen.ExportRemixScreen
 import io.github.chrislo27.rhrefresh.util.*
@@ -51,6 +52,10 @@ class ExportImageButton(val editor: Editor, palette: UIPalette, parent: UIElemen
 
     override fun onLeftClick(xPercent: Float, yPercent: Float) {
         super.onLeftClick(xPercent, yPercent)
+        val oldHorizontalWidth = editor.targetHorizontalScale
+        editor.targetHorizontalScale = 1f
+        editor.horizontalScale = 1f
+        editor.camera.viewportWidth = (RHREfresh.WIDTH / ENTITY_WIDTH)
         val wasShiftHeld = Gdx.input.isShiftDown()
         val filter = TinyFDWrapper.FileExtFilter(Localization["screen.export.exportImage.fileChooserFilter"], "*.png")
         TinyFDWrapper.saveFile(Localization["screen.export.exportImage.fileChooser"], attemptRememberDirectory(editor.main, PreferenceKeys.FILE_CHOOSER_EXPORT_IMAGE) ?: getDefaultDirectory(), filter) { file ->
@@ -119,6 +124,8 @@ class ExportImageButton(val editor: Editor, palette: UIPalette, parent: UIElemen
                         throw GdxRuntimeException("Error writing PNG: $file", ex)
                     }
                     Toolboks.LOGGER.debug("Done.")
+                    editor.horizontalScale = oldHorizontalWidth
+                    editor.targetHorizontalScale = oldHorizontalWidth
                     pixmap.dispose()
                     buffer.dispose()
                     ModelEntity.attemptTextOnScreen = wasTextOnScreen
