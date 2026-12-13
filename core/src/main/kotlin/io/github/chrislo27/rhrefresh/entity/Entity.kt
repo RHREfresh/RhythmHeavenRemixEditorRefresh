@@ -70,6 +70,11 @@ abstract class Entity(val remix: Remix) {
                 && bounds.x + lerpDifference.x <= end
     }
 
+    open fun inTrackBounds(): Boolean {
+        return  bounds.y >= 0f &&
+                bounds.y + bounds.height - 1f < remix.trackCount.toFloat()
+    }
+
     open fun isUpdateable(beat: Float): Boolean {
         return beat in getLowerUpdateableBound()..getUpperUpdateableBound()
     }

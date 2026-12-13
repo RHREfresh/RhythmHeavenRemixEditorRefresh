@@ -157,11 +157,11 @@ abstract class MultipartEntity<out M>(remix: Remix, datamodel: M)
     }
 
     fun canSplitWithoutColliding(): Boolean {
-        return remix.entities.filter { it !== this && it !in internal }.none { target ->
-            internal.any {
-                it.bounds.intersects(target.bounds)
-            }
-        }
+        return  internal.all { it.inTrackBounds() } &&  // All internal entities should be in track bounds
+                remix.entities.filter {                 // All external entities should not collide
+                    it !== this && it !in internal }.none { target ->
+                    internal.any { it.bounds.intersects(target.bounds) }
+                }
     }
 
     override fun renderBeforeText(editor: Editor, batch: SpriteBatch) {
