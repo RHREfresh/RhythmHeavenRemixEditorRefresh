@@ -4,12 +4,24 @@ import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.math.MathUtils
 import games.rednblack.miniaudio.MASound
 import games.rednblack.miniaudio.MiniAudio
+import games.rednblack.miniaudio.config.MAContextConfiguration
+import games.rednblack.miniaudio.config.MAEngineConfiguration
 import games.rednblack.miniaudio.config.MASoundConfiguration
 import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
 
 object MiniAudioSoundSystem{
 
     val miniAudio = MiniAudio()
+
+    val samplerate: Int
+        get(){
+            return miniAudio.sampleRate
+        }
+    var volume: Float = 1f
+        set(newVolume: Float){
+            miniAudio.setMasterVolume(newVolume)
+            field = newVolume
+        }
 
     val addressList: MutableList<Long> = mutableListOf()
 

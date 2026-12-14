@@ -226,8 +226,8 @@ class CueEntity(remix: Remix, datamodel: Cue)
         val loopParams = if (cue.loops){
             LoopParams(
                 SamplePlayer.LoopType.LOOP_FORWARDS,
-                (cue.loopStart*44100).toLong(),
-                (cue.loopEnd*44100).toLong()
+                (cue.loopStart*MiniAudioSoundSystem.samplerate).toLong(),
+                (cue.loopEnd*MiniAudioSoundSystem.samplerate).toLong()
             )
         } else LoopParams.NO_LOOP_FORWARDS
         maSound.playWithLoop(pitch = randomPitch, rate = rate, volume = volume,
