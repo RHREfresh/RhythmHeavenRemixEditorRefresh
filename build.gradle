@@ -81,7 +81,7 @@ project(":desktop") {
         implementation "org.lwjgl:lwjgl-tinyfd:$lwjglVersion:natives-linux-arm32"
         implementation "org.lwjgl:lwjgl-tinyfd:$lwjglVersion:natives-linux-arm64"
 
-        implementation "games.rednblack.miniaudio:gdx-miniaudio-platform:$miniAudioVersion:natives-desktop"
+//        implementation "games.rednblack.miniaudio:gdx-miniaudio-platform:$miniAudioVersion:natives-desktop"
 
         implementation "ws.schild:jave-core:4.2.0"
 
