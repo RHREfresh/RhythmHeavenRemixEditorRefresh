@@ -375,7 +375,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
             (SFXDatabase.data.objectMap["extraSFX/audience/Wii/disappointed"] as? Cue)
         }
         if (indicatorCue != null) {
-            MiniAudioSoundSystem.newAudio(indicatorCue.soundHandle).audio.play()
+            MiniAudioSoundSystem.newSound(indicatorCue.soundHandle).play()
         } else {
             Toolboks.LOGGER.warn("Export SFX (success=$success) not found")
         }

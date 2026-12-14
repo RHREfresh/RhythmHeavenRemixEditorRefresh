@@ -1,7 +1,11 @@
 package io.github.chrislo27.rhrefresh.soundsystem.miniaudio
 
 import games.rednblack.miniaudio.MASound
+import games.rednblack.miniaudio.loader.MASoundLoaderParameters
+import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
 import io.github.chrislo27.rhrefresh.soundsystem.LoopParams
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem.miniAudio
+import net.beadsproject.beads.ugens.SamplePlayer
 import net.beadsproject.beads.ugens.Static
 
 class MiniAudioSound(val audio: MASound) {
@@ -9,7 +13,7 @@ class MiniAudioSound(val audio: MASound) {
     val duration: Float = audio.length
 
     fun play(loop: Boolean, pitch: Float, rate: Float, volume: Float, position: Float){
-        playWithLoop(pitch, rate, volume, position, if (loop) LoopParams.LOOP_FORWARDS_ENTIRE.copy(endPoint = duration) else LoopParams.NO_LOOP_FORWARDS)
+        playWithLoop(pitch, rate, volume, position, if (loop) LoopParams.LOOP_FORWARDS_ENTIRE else LoopParams.NO_LOOP_FORWARDS)
     }
 
     fun playWithLoop(pitch: Float, rate: Float, volume: Float, position: Float, loopParams: LoopParams) {
@@ -23,6 +27,13 @@ class MiniAudioSound(val audio: MASound) {
 //        if (loopParams.endPoint > 0) {
 //            player.player.setLoopEnd(Static(player.player.context, loopParams.endPoint.toFloat() * 1000))
 //        }
+        audio.seekTo(position)
+        if(loopParams.loopType != SamplePlayer.LoopType.NO_LOOP_FORWARDS){
+            if(loopParams.endPoint != -1L){
+                audio.setLoopInPCMFrames(loopParams.startPoint, loopParams.endPoint)
+            }
+            audio.isLooping = true
+        }
         audio.setPitch(pitch)
         audio.volume = volume
         audio.seekTo(position)

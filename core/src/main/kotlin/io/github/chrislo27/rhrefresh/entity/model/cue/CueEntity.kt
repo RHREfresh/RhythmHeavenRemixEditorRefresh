@@ -13,7 +13,10 @@ import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.Cue
 import io.github.chrislo27.rhrefresh.soundsystem.*
 import io.github.chrislo27.rhrefresh.soundsystem.LoopParams
 import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSound
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.theme.Theme
+import io.github.chrislo27.rhrefresh.track.PlayState
+import io.github.chrislo27.rhrefresh.track.PlaybackCompletion
 import io.github.chrislo27.rhrefresh.track.Remix
 import io.github.chrislo27.rhrefresh.util.Semitones
 import io.github.chrislo27.toolboks.Toolboks
@@ -101,22 +104,21 @@ class CueEntity(remix: Remix, datamodel: Cue)
         get() {
             // Compute current derivative
             val currentDeriv = if (usesAudioDerivatives && !remix.suppressDerivativeAudioLoading) createDerivative() else Derivative.NO_CHANGES
-            
             val currentValue = field
             if (currentValue == null) {
                 // Create it
                 val loaded = SoundCache.load(SampleID(cue.soundFile, currentDeriv))
                 field = loaded
-                _maSound = MiniAudioSound(loaded.maSound)
+                _maSound =  MiniAudioSoundSystem.duplicateAudio(loaded.maSound)
                 mainCueLoaded = true
             } else {
                 // Check that the derivative hasn't changed; if so then unload the old sample and load a new one in
                 if (currentValue.sampleID.derivative != currentDeriv) {
                     val oldSampleID = currentValue.sampleID
-                    
+
                     val loaded = SoundCache.load(SampleID(cue.soundFile, currentDeriv))
                     field = loaded
-                    _maSound = MiniAudioSound(loaded.maSound)
+                    _maSound =  MiniAudioSoundSystem.duplicateAudio(loaded.maSound)
                     mainCueLoaded = true
                     
                     // Unload the old sample ID last because its parent is used to create the new deriv
@@ -141,7 +143,7 @@ class CueEntity(remix: Remix, datamodel: Cue)
             val introSoundCue = cue.introSoundCue
             return if (introSoundCue != null) {
                 if (field == null && !introCueLoaded) {
-                    field = MiniAudioSound(SoundCache.load(SampleID(introSoundCue.soundFile, Derivative.NO_CHANGES)).maSound)
+                    field =  MiniAudioSoundSystem.duplicateAudio(SoundCache.load(SampleID(introSoundCue.soundFile, Derivative.NO_CHANGES)).maSound)
                     introCueLoaded = true
                 }
                 field!!
@@ -159,7 +161,7 @@ class CueEntity(remix: Remix, datamodel: Cue)
             val endingSoundCue = cue.endingSoundCue
             return if (endingSoundCue != null) {
                 if (field == null && !endingCueLoaded) {
-                    field = MiniAudioSound(SoundCache.load(SampleID(endingSoundCue.soundFile, Derivative.NO_CHANGES)).maSound)
+                    field = MiniAudioSoundSystem.duplicateAudio(SoundCache.load(SampleID(endingSoundCue.soundFile, Derivative.NO_CHANGES)).maSound)
                     endingCueLoaded = true
                 }
                 field!!
@@ -221,11 +223,13 @@ class CueEntity(remix: Remix, datamodel: Cue)
             1f
         } else cue.getBaseBpmRate(remix.beat)
         val apparentRate = (pitch * rate)
-        val loopParams = if (cue.loops) LoopParams(
-            SamplePlayer.LoopType.LOOP_FORWARDS,
-            cue.loopStart,
-            cue.loopEnd
-        ) else LoopParams.NO_LOOP_FORWARDS
+        val loopParams = if (cue.loops){
+            LoopParams(
+                SamplePlayer.LoopType.LOOP_FORWARDS,
+                (cue.loopStart*44100).toLong(),
+                (cue.loopEnd*44100).toLong()
+            )
+        } else LoopParams.NO_LOOP_FORWARDS
         maSound.playWithLoop(pitch = randomPitch, rate = rate, volume = volume,
                                           position = (position) * apparentRate,
                                           loopParams = loopParams)

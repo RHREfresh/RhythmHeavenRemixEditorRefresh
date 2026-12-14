@@ -387,7 +387,7 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
             if (audio != null && currentTestSound == null) {
                 currentTestSound = BeadsSound(audio)
             }
-            currentTestSound?.play(false, 1f, 1f, 1f, 0.0)
+//            currentTestSound?.play(false, 1f, 1f, 1f, 0.0)
         }
         fun changeToMixer(mixer: Mixer) {
             val oldMixer = BeadsSoundSystem.currentMixer

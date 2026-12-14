@@ -29,10 +29,6 @@ class BeadsSound(val audio: BeadsAudio) {
         return result
     }
 
-    fun play(loop: Boolean, pitch: Float, rate: Float, volume: Float, position: Double): Long {
-        return playWithLoop(pitch, rate, volume, position, if (loop) LoopParams.LOOP_FORWARDS_ENTIRE.copy(endPoint = duration.toFloat()) else LoopParams.NO_LOOP_FORWARDS)
-    }
-
     fun playWithLoop(pitch: Float, rate: Float, volume: Float, position: Double, loopParams: LoopParams): Long {
         if (disposed)
             return -1L

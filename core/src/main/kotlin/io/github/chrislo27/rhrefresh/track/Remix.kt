@@ -30,6 +30,8 @@ import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.Cue
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.special.Subtitle
 import io.github.chrislo27.rhrefresh.soundsystem.*
 import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSound
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.track.timesignature.TimeSignature
 import io.github.chrislo27.rhrefresh.track.timesignature.TimeSignatures
 import io.github.chrislo27.rhrefresh.track.tracker.TrackerContainer
@@ -713,6 +715,7 @@ open class Remix(val main: RHREfreshApplication)
                 AssetRegistry.stopAllSounds()
                 music?.music?.pause()
                 BeadsSoundSystem.stop()
+                MiniAudioSoundSystem.stopAll()
                 currentSubtitles.clear()
                 currentShakeEntities.clear()
             }
@@ -953,7 +956,6 @@ open class Remix(val main: RHREfreshApplication)
         val music: MusicData? = music
 
 //        music?.music?.update(speedMultiplier * if (playState == PlayState.PLAYING) (delta * 0.75f) else delta)
-
         if (playState != PlayState.PLAYING)
             return
 
@@ -1016,7 +1018,7 @@ open class Remix(val main: RHREfreshApplication)
             lastMetronomeMeasurePart = measurePart
             if (metronome) {
                 val isStartOfMeasure = measurePart == 0
-                metronomeSFX.audio.beadsSound.play(loop = false, pitch = if (isStartOfMeasure) 1.5f else 1.1f, volume = 1.25f, rate = 1f, position = 0.0)
+                MiniAudioSound(metronomeSFX.maSound).play(loop = false, pitch = if (isStartOfMeasure) 1.5f else 1.1f, volume = 1.25f, rate = 1f, position = 0f)
             }
         }
 
@@ -1024,7 +1026,6 @@ open class Remix(val main: RHREfreshApplication)
             playState = PlayState.STOPPED
         }
     }
-
 
     override fun dispose() {
         music?.dispose()
