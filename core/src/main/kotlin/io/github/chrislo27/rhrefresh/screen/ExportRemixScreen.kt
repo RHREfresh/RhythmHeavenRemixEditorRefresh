@@ -283,6 +283,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
         for((i, remixPartCues) in remixPartsCues.withIndex()) {
             updateProgress("ffmpeg.part", 0, i + 1)
             val part = FFmpeg.exportPart(remixPartCues, exportOptions.sampleRate)
+            Toolboks.LOGGER.info("Exporting part $i to ${part.file.absolutePath}")
             try {
                 part.ffmpegExecutor.execute()
                 val reader =
