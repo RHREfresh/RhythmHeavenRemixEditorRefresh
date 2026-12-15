@@ -298,7 +298,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
                     }
                 }
                 if (part.ffmpegExecutor.getProcessExitCode() != 0) {
-                    Toolboks.LOGGER.info("Error on the export.")
+                    Toolboks.LOGGER.info("Error on the export at stage $i.")
                     success = false
                     break
                 } else {
@@ -306,7 +306,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
                 }
             } catch (e: IOException) {
                 e.printStackTrace()
-                Toolboks.LOGGER.info("Error on the export.")
+                Toolboks.LOGGER.info("Exception on the export of a part.")
                 success = false
                 break
             } finally {
@@ -347,10 +347,10 @@ class ExportRemixScreen(main: RHREfreshApplication)
                     }
                 }
                 if (ffmpegExecutor.getProcessExitCode() != 0) {
-                    Toolboks.LOGGER.info("Error on the export.")
+                    Toolboks.LOGGER.info("Error on the export of the final remix.")
                 }
             } catch (e: IOException){
-                Toolboks.LOGGER.info("Error on the export.")
+                Toolboks.LOGGER.info("Exception on the export of the final remix.")
             }
             finally {
                 ffmpegExecutor.destroy()
