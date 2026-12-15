@@ -75,7 +75,13 @@ PATH="build_win/bin:$PATH" PKG_CONFIG_PATH="build_win/ffmpeg_build/lib/pkgconfig
     --enable-filter=aresample \
     --enable-filter=rubberband \
     --enable-filter=atempo \
-    --enable-filter=silencedetect
+    --enable-filter=adelay \
+    --enable-filter=amix \
+    --enable-filter=asetrate \
+    --enable-filter=aloop \
+    --enable-filter=volume \
+    --enable-filter=afade \
+    --enable-filter=asendcmd \
 PATH="build_win/bin:$PATH" make -j6 && \
 make install && \
 hash -r
