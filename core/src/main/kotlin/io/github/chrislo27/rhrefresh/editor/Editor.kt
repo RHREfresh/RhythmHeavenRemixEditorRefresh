@@ -2182,7 +2182,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
             val inputBeat = if (snap == 0f) inputX else floor(inputX.toDouble() / snap).toFloat() * snap
             if (timeSig != null && MathUtils.isEqual(inputBeat, timeSig.beat)) {
                 if (!shift) {
-                    val change = -amountScrolled * (if (control) 5 else 1)
+                    val change = -amountScrolled// * (if (control) 5 else 1)
                     val newDivisions = (timeSig.beatsPerMeasure + change)
                             .coerceIn(TimeSignature.LOWER_BEATS_PER_MEASURE, TimeSignature.UPPER_BEATS_PER_MEASURE)
                     if ((change < 0 && timeSig.beatsPerMeasure > TimeSignature.LOWER_BEATS_PER_MEASURE) || (change > 0 && timeSig.beatsPerMeasure < TimeSignature.UPPER_BEATS_PER_MEASURE)) {
