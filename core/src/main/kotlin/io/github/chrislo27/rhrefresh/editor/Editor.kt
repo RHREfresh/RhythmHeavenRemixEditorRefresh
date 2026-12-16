@@ -110,9 +110,9 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         const val ICON_COUNT_Y: Int = 4
 
         // Technically, there is only an absolute minimum of 1, these limits below are just for the UI
-        val MIN_TRACK_COUNT: Int = 5
-        val MAX_TRACK_COUNT: Int = 10
-        val DEFAULT_TRACK_COUNT: Int = 5
+        const val MIN_TRACK_COUNT: Int = 5
+        const val MAX_TRACK_COUNT: Int = 10
+        const val DEFAULT_TRACK_COUNT: Int = 5
         const val TRACK_LINE_THICKNESS: Float = 2f
         const val PATTERN_COUNT: Int = 5
 
@@ -194,14 +194,6 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                                     stage.playalongStage.reset()
                                 }
                             }
-
-                            val durationSeconds = tempos.beatsToSeconds(lastPoint) - seconds
-                            if (durationSeconds > 5f) {
-                                if (midiInstruments > 0) {
-                                } else if (stage.playalongStage.visible) {
-                                }
-                            }
-
                         }
                     }
                 }
@@ -320,7 +312,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
     val glassEffect: GlassEffect = GlassEffect(main, this)
 
     init{
-        if ((WaveformType.MAP.getOrDefault(PreferenceKeys.SETTINGS_WAVEFORM_TYPE, Editor.DEFAULT_WAVEFORM_TYPE)) != WaveformType.WAVEFORM_NONE ) {
+        if ((WaveformType.MAP.getOrDefault(PreferenceKeys.SETTINGS_WAVEFORM_TYPE, DEFAULT_WAVEFORM_TYPE)) != WaveformType.WAVEFORM_NONE ) {
             views.add(ViewType.WAVEFORM)
         }
         if (main.preferences.getBoolean(PreferenceKeys.SETTINGS_CHORUS_KIDS)) {
@@ -943,10 +935,10 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 
             if (wasStretchCursor && !shouldStretch) {
                 Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Arrow)
-                wasStretchCursor = shouldStretch
+                wasStretchCursor = false
             } else if (!wasStretchCursor && shouldStretch) {
                 Gdx.graphics.setCursor(AssetRegistry["cursor_horizontal_resize"])
-                wasStretchCursor = shouldStretch
+                wasStretchCursor = true
             }
         }
 
@@ -1013,10 +1005,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                     } else if (Gdx.input.isKeyJustPressed(Input.Keys.S)) {
                         main.screen = ScreenRegistry.getNonNull("saveRemix")
                     } else if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-                        if (!shift && !alt) {
-                            // Export screen
-                            main.screen = ExportRemixScreen(main)
-                        }
+                        main.screen = ExportRemixScreen(main)
                     } else if (Gdx.input.isKeyJustPressed(Input.Keys.F)) {
                         // Select following
                         val selectionMinX: Float = this.selection.minByOrNull { it.bounds.x }?.bounds?.x ?: remix.playbackStart
@@ -1079,7 +1068,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 
                         val selection = this.selection.toList().filterIsInstance<ModelEntity<*>>()
 
-                        if (!selection.isEmpty()) {
+                        if (selection.isNotEmpty()) {
                             try {
                                 val bottommost = selection.minByOrNull { it.bounds.y }!!
                                 val leftmost = selection.minByOrNull { it.bounds.x }!!
@@ -1189,7 +1178,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
 
                         if (Gdx.input.isKeyJustPressed(Input.Keys.TAB)) {
                             if (!control && !alt && !shift) {
-                                cycleScrollMode(if (shift) -1 else 1)
+                                cycleScrollMode(1)
                                 updateMessageLabel()
                             }
                         }
@@ -1233,7 +1222,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                 if (current.progress >= 1f) {
                     explodeEntity(onEntity, true)
                     remix.mutate(EntityRemoveAction(this, listOf(onEntity), listOf(Rectangle(onEntity.bounds))))
-                    this.selection = this.selection - listOf(onEntity)
+                    this.selection -= listOf(onEntity)
                 }
             } else {
                 miningProgress = null
@@ -1271,7 +1260,6 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
             return this
         }
 
-        @Suppress("CascadeIf")
         if (stage.tapalongStage.visible) {
             msgBuilder.append(Localization["editor.tapalong.info"])
         } else if (stage.playalongStage.visible) {
@@ -1289,13 +1277,13 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                             msgBuilder.separator().append(Localization["editor.msg.changeScrollMode"])
 
                             when (scrollMode) {
-                                Editor.ScrollMode.PITCH -> {
+                                ScrollMode.PITCH -> {
                                     if (selection.any { it is IRepitchable && it.canBeRepitched }) {
                                         msgBuilder.separator().append(
                                                 Localization[scrollMode.msgLocalization, Localization["editor.msg.scroll"]])
                                     }
                                 }
-                                Editor.ScrollMode.VOLUME -> {
+                                ScrollMode.VOLUME -> {
                                     if (selection.any { it is IVolumetric && it.isVolumetric }) {
                                         msgBuilder.separator().append(
                                                 Localization[scrollMode.msgLocalization, Localization["editor.msg.scroll"]])
@@ -1450,7 +1438,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                 }
             }
             val hoverText = entity.getHoverText(inSelection)
-            if (hoverText != null && hoverText.isNotEmpty()) {
+            if (!hoverText.isNullOrEmpty()) {
                 output += hoverText
             }
 
@@ -1565,9 +1553,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         val mouseX = camera.getInputX()
         remix.trackers.forEach { container ->
             val result = container.map.values.firstOrNull {
-                if (it::class.java != klass)
-                    false
-                else if (it.isZeroWidth)
+                it::class.java == klass && if (it.isZeroWidth)
                     MathUtils.isEqual(mouseX, it.beat, snap * 0.5f)
                 else
                     mouseX in it.beat..it.endBeat
@@ -1590,7 +1576,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                 ((!control && button == Input.Buttons.MIDDLE) || (button == Input.Buttons.RIGHT && control))
 
         val isPlaybackTrackerButtonDown = !isMusicTrackerButtonDown &&
-                button == Input.Buttons.RIGHT && !(shift || alt || control)
+                button == Input.Buttons.RIGHT && !(shift || alt)
 
         val isAnyTrackerButtonDown = isMusicTrackerButtonDown || isPlaybackTrackerButtonDown
 
@@ -1757,7 +1743,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                             }
                             else -> error("Tracker creation not supported for tool $tool")
                         }
-                        val action: TrackerAction = TrackerAction(tr, false)
+                        val action = TrackerAction(tr, false)
                         remix.mutate(action)
                     }
                 }
@@ -1806,16 +1792,16 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                         } catch (jpe: JsonParseException) {
                             // The clipboard was not valid JSON at all
                             Toolboks.LOGGER.warn("Failed to paste from clipboard: ${jpe::class.java.canonicalName}")
-                            listOf<Entity>()
+                            listOf()
                         } catch (cce: ClassCastException) {
                             // Expected ArrayNode, got something else
                             Toolboks.LOGGER.warn("Failed to paste from clipboard: ${cce::class.java.canonicalName}")
-                            listOf<Entity>()
+                            listOf()
                         } catch (e: Exception) {
                             // Something else went wrong
                             Toolboks.LOGGER.warn("Failed to paste from clipboard: ${e::class.java.canonicalName}")
                             e.printStackTrace()
-                            listOf<Entity>()
+                            listOf()
                         }
                     }
                     else -> {
@@ -1824,7 +1810,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                         } catch (e: Exception) {
                             Toolboks.LOGGER.warn("Failed to instantiate stored pattern ${pattern.name}: ${e::class.java.canonicalName}")
                             e.printStackTrace()
-                            listOf<Entity>()
+                            listOf()
                         }
                     }
                 }
@@ -1835,7 +1821,8 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                 this.selection = entities.toList()
                 val first = this.selection.first()
                 val selection = ClickOccupation.SelectionDrag(this, first, first, Vector2(0f, 0f),
-                                                              true, false, oldSelection, StretchRegion.NONE)
+                    isNew = true, isCopy = false, previousSelection = oldSelection, stretchType = StretchRegion.NONE
+                )
                 selection.setPositionRelativeToMouse()
                 entities.forEach {
                     it.updateInterpolation(true)
@@ -2003,7 +1990,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                     stage.updateSelected()
                     return true
                 }
-                if (number in 0 until Tool.VALUES.size) {
+                if (number in Tool.VALUES.indices) {
                     currentTool = Tool.VALUES[number]
                     stage.updateSelected()
                     return true
@@ -2079,18 +2066,18 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                     val semitoneRange = it.semitoneRange
                     if (it.rangeWrapsAround) {
                         it.semitone = semitoneRange.first + Math.floorMod(new - semitoneRange.first, semitoneRange.last - semitoneRange.first + 1)
-                        if (it.semitone == current) acc else true
+                        it.semitone != current || acc
                     } else {
                         when {
                             new in semitoneRange -> {
                                 it.semitone = new
                                 true
                             }
-                            semitoneRange.last in (current + 1)..(new - 1) -> {
+                            semitoneRange.last in (current + 1)..<new -> {
                                 it.semitone = semitoneRange.last
                                 true
                             }
-                            semitoneRange.first in (new + 1)..(current - 1) -> {
+                            semitoneRange.first in (new + 1)..<current -> {
                                 it.semitone = semitoneRange.first
                                 true
                             }
@@ -2125,7 +2112,13 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         val shift = Gdx.input.isShiftDown()
 
         // scrolling should rescale, unless you have a selection, unless its playing
-        if (control && amountX == 0f && ((tool == Tool.SELECTION && selection.isEmpty()) || remix.playState != STOPPED)) {
+        val tracker = getTrackerOnMouse(tool.trackerClass?.java, true)
+        if (
+            control &&
+            amountX == 0f &&
+            tracker == null
+            //&& (selection.isEmpty() || remix.playState != STOPPED)
+            ) {
             targetHorizontalScale = (targetHorizontalScale * 1.4142135623730951.pow(amountScrolled.toDouble()).toFloat()).coerceIn(0.25f, 4f)
             return true
         }
@@ -2134,15 +2127,19 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
             return false
         }
 
-        if (tool == Tool.SELECTION && selection.isNotEmpty() && !shift) {
+        if (tool == Tool.SELECTION && selection.isNotEmpty() && !control) {
             when (scrollMode) {
-                Editor.ScrollMode.PITCH -> {
-                    changePitchOfSelection(-amountScrolled * (if (control) 2 else 1), true, false, selection)
+                ScrollMode.PITCH -> {
+                    changePitchOfSelection(-amountScrolled * (if (shift) 2 else 1),
+                        delta = true,
+                        canExceedLimits = false,
+                        selection = selection
+                    )
                 }
-                Editor.ScrollMode.VOLUME -> {
+                ScrollMode.VOLUME -> {
                     val volumetrics = selection.filter { it is IVolumetric && it.isVolumetric }
                     val oldVolumes: List<Int> = volumetrics.map { (it as IVolumetric).volumePercent }
-                    val changeAmount = -amountScrolled * (if (control) 25 else 5)
+                    val changeAmount = -amountScrolled * (if (shift) 25 else 5)
 
                     val anyChanged = selection.fold(false) { acc, it ->
                         if (it is IVolumetric && it.isVolumetric) {
@@ -2153,11 +2150,11 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                                     it.volumePercent = new
                                     true
                                 }
-                                it.volumeRange.last in (current + 1)..(new - 1) -> {
+                                it.volumeRange.last in (current + 1)..<new -> {
                                     it.volumePercent = it.volumeRange.last
                                     true
                                 }
-                                it.volumeRange.first in (new + 1)..(current - 1) -> {
+                                it.volumeRange.first in (new + 1)..<current -> {
                                     it.volumePercent = it.volumeRange.first
                                     true
                                 }
@@ -2200,7 +2197,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
                         }
                         return true
                     }
-                } else if (shift && !control) {
+                } else if (!control) {
                     val change = -amountScrolled
                     val index = TimeSignature.NOTE_UNITS.indexOf(timeSig.beatUnit).takeUnless { it == -1 } ?: TimeSignature.NOTE_UNITS.indexOf(TimeSignature.DEFAULT_NOTE_UNIT)
                     val newUnits = TimeSignature.NOTE_UNITS[(index + change).coerceIn(0, TimeSignature.NOTE_UNITS.size - 1)]
@@ -2321,7 +2318,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         return if (games.isEmpty()) "" else games.joinToString(transform = GameGroup::name)
     }
 
-    fun getDebugString(): String? {
+    fun getDebugString(): String {
 //        val click = clickOccupation
         val range = getBeatRange()
         val str = StringBuilder(100)
@@ -2375,7 +2372,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
             append(" / ")
             val signedSec = remix.tempos.beatsToSeconds(duration)
             val sec = abs(signedSec)
-            val seconds = if (signedSec.isInfinite()) "$signedSec" else ((if (signedSec < 0) "-" else "") + Editor.TRACKER_MINUTES_FORMATTER.format((sec / 60).toLong()) + ":" + Editor.TRACKER_TIME_FORMATTER.format(sec % 60.0))
+            val seconds = if (signedSec.isInfinite()) "$signedSec" else ((if (signedSec < 0) "-" else "") + TRACKER_MINUTES_FORMATTER.format((sec / 60).toLong()) + ":" + TRACKER_TIME_FORMATTER.format(sec % 60.0))
             append(seconds).append("\n")
 
             val timeSig = remix.timeSignatures.getTimeSignature(remix.beat)
