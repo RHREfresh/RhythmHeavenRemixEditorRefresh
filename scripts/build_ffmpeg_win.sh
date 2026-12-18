@@ -58,12 +58,14 @@ PATH="build_win/bin:$PATH" PKG_CONFIG_PATH="build_win/ffmpeg_build/lib/pkgconfig
     --enable-decoder=pcm_s16le \
     --enable-decoder=flac \
     --enable-decoder=mp3 \
+    --enable-decoder=aac \
     --enable-decoder=libvorbis \
     --enable-demuxer=wav \
     --enable-demuxer=flac \
     --enable-demuxer=mp3 \
     --enable-demuxer=ogg \
     --enable-encoder=aac \
+    --enable-encoder=mp3 \
     --enable-encoder=flac \
     --enable-encoder=libvorbis \
     --enable-encoder=pcm_s16le \
@@ -81,7 +83,6 @@ PATH="build_win/bin:$PATH" PKG_CONFIG_PATH="build_win/ffmpeg_build/lib/pkgconfig
     --enable-filter=aloop \
     --enable-filter=volume \
     --enable-filter=afade \
-    --enable-filter=asendcmd \
-PATH="build_win/bin:$PATH" make -j6 && \
-make install && \
-hash -r
+    --enable-filter=asendcmd
+PATH="build_win/bin:$PATH" make -j6
+mv ffmpeg.exe ffmpeg_win_x64.exe

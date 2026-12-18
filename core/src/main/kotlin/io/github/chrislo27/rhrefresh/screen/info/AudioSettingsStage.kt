@@ -14,6 +14,7 @@ import io.github.chrislo27.rhrefresh.editor.view.ViewType
 import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsAudio
 import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSound
 import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.stage.TrueCheckbox
 import io.github.chrislo27.toolboks.Toolboks
 import io.github.chrislo27.toolboks.i18n.Localization
@@ -355,7 +356,7 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
             this.percentage = preferences.getFloat(PreferenceKeys.SETTINGS_AUDIO_VOLUME, 1f)
             this.onPercentageChange = {
                 Toolboks.LOGGER.info("Gain set to "+ exp(6.908*it)/1000)
-                BeadsSoundSystem.audioContext.out.gain = (exp(6.908*it)/1000).toFloat()
+                MiniAudioSoundSystem.volume = it
                 preferences.putFloat(PreferenceKeys.SETTINGS_AUDIO_VOLUME, it)
                 didChangeSettings = true
             }

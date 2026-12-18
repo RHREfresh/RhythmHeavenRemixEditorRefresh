@@ -76,8 +76,8 @@ class ExportRemixScreen(main: RHREfreshApplication)
     private val exportImageButton: ExportImageButton
     private val selectionStage: SelectionStage
     
-    private enum class ExportFileType(val extension: String) {
-        WAV("wav"), MP3("mp3"), OGG_VORBIS("ogg"), FLAC("flac"), AAC("aac");
+    private enum class ExportFileType(val extension: String, val encoder: String) {
+        WAV("wav", "pcm_s16le"), MP3("mp3", "libmp3lame"), OGG_VORBIS("ogg", "libvorbis"), FLAC("flac", "flac"), AAC("aac", "adts");
         
         companion object {
             val VALUES: List<ExportFileType> by lazy { values().toList() }
@@ -250,7 +250,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
     }
     
     @Synchronized
-    private fun export(file: File, playSuccessDing: Boolean,
+    private fun export(file: File, playSuccessDing: Boolean, filetype: ExportFileType,
                        startSeconds: Float = selectionStage.percentToSeconds(selectionStage.startPercent),
                        endSeconds: Float = selectionStage.percentToSeconds(selectionStage.endPercent),
                        exportOptions: ExportOptions = RHREfresh.exportOptions) {
@@ -291,6 +291,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
                 var line: String?
                 while (((reader.readLine().also { line = it })) != null) {
                     val currentTime = FFmpeg.getCurrentTime(line!!)
+                    Toolboks.LOGGER.debug(line)
                     // currentTime would be -1 if the line doesn't include any sort of time indicator, which might happen sometimes
                     if(currentTime!=-1f){
                         var percent = ((currentTime / remixPartCues.durationMs) * 100).toInt()
@@ -299,7 +300,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
                     }
                 }
                 if (part.ffmpegExecutor.getProcessExitCode() != 0) {
-                    Toolboks.LOGGER.info("Error on the export at stage $i.")
+                    Toolboks.LOGGER.error("Error on the export at stage $i.")
                     success = false
                     break
                 } else {
@@ -307,7 +308,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
                 }
             } catch (e: IOException) {
                 e.printStackTrace()
-                Toolboks.LOGGER.info("Exception on the export of a part.")
+                Toolboks.LOGGER.error("Exception on the export of a part.")
                 success = false
                 break
             } finally {
@@ -334,7 +335,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
 
             // Then we start the FFmpeg export
             updateProgress("ffmpeg.full",0,maxProgressStages)
-            val ffmpegExecutor = FFmpeg.createFinalRemixExecutor(remix, file, startSeconds, endSeconds, exportOptions.sampleRate, remixPartFiles)
+            val ffmpegExecutor = FFmpeg.createFinalRemixExecutor(remix, file, startSeconds, endSeconds, exportOptions.sampleRate,filetype.encoder, remixPartFiles)
             try {
                 ffmpegExecutor.execute()
                 val reader =
@@ -342,16 +343,20 @@ class ExportRemixScreen(main: RHREfreshApplication)
                 var line: String?
                 while (((reader.readLine().also { line = it })) != null) {
                     val currentTime = FFmpeg.getCurrentTime(line!!)
+                    Toolboks.LOGGER.debug(line)
                     // currentTime would be -1 if the line doesn't include any sort of time indicator, which might happen sometimes
                     if(currentTime!=-1f){
                         updateProgress("ffmpeg.full", ((currentTime / maxDuration) * 100).toInt(), maxProgressStages)
                     }
                 }
                 if (ffmpegExecutor.getProcessExitCode() != 0) {
-                    Toolboks.LOGGER.info("Error on the export of the final remix.")
+                    Toolboks.LOGGER.error("Error on the export of the final remix.")
+                    success = false
                 }
             } catch (e: IOException){
-                Toolboks.LOGGER.info("Exception on the export of the final remix.")
+                e.printStackTrace()
+                Toolboks.LOGGER.error("Exception on the export of the final remix.")
+                success = false
             }
             finally {
                 ffmpegExecutor.destroy()
@@ -359,7 +364,12 @@ class ExportRemixScreen(main: RHREfreshApplication)
                     part.file.delete()
                 }
             }
-            Toolboks.LOGGER.info("Remix exported in ${(System.currentTimeMillis()-exportStartTime)/1000}s")
+            if(success){
+                Toolboks.LOGGER.info("Remix exported in ${(System.currentTimeMillis()-exportStartTime)/1000}s")
+            } else{
+                mainLabel.text = Localization["screen.export.failed"]
+                Toolboks.LOGGER.info("Remix not exported in ${(System.currentTimeMillis()-exportStartTime)/1000}s")
+            }
         } else{
             mainLabel.text = Localization["screen.export.failed"]
             Toolboks.LOGGER.info("Remix not exported in ${(System.currentTimeMillis()-exportStartTime)/1000}s")
@@ -367,9 +377,6 @@ class ExportRemixScreen(main: RHREfreshApplication)
 
         isExporting = false
         remix.isExporting = false
-
-        BeadsSoundSystem.isRealtime = true
-        BeadsSoundSystem.resume()
         val indicatorCue: Cue? = if (success) {
             (SFXDatabase.data.objectMap["mrUpbeatWii/applause"] as? Cue)?.takeIf { playSuccessDing }
         } else {
@@ -422,7 +429,7 @@ class ExportRemixScreen(main: RHREfreshApplication)
                                     it.extension == file.extension.lowercase(Locale.ROOT)
                                 } ?: MP3
                                 
-                                export(correctFile, true)
+                                export(correctFile, true, fileType)
                                 
                                 Gdx.app.postRunnable {
                                     mainLabel.text = Localization["screen.export.success"]

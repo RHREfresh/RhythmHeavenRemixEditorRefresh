@@ -11,7 +11,12 @@ import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
 
 object MiniAudioSoundSystem{
 
-    val miniAudio = MiniAudio()
+    var miniAudio: MiniAudio
+    init{
+        val config = MAEngineConfiguration()
+//        config.sampleRate = 32000
+        miniAudio = MiniAudio(MAContextConfiguration(), config)
+    }
 
     val samplerate: Int
         get(){

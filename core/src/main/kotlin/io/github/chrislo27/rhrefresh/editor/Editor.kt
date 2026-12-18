@@ -58,6 +58,7 @@ import io.github.chrislo27.rhrefresh.sfxdb.datamodel.Datamodel
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.ResponseModel
 import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
 import io.github.chrislo27.rhrefresh.soundsystem.SoundCache
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.theme.LoadedThemes
 import io.github.chrislo27.rhrefresh.theme.Theme
 import io.github.chrislo27.rhrefresh.track.EditorRemix
@@ -329,7 +330,7 @@ class Editor(val main: RHREfreshApplication, stageCamera: OrthographicCamera, at
         }
         //volume
         val volume: Float = main.preferences.getFloat(PreferenceKeys.SETTINGS_AUDIO_VOLUME, 1f)
-        BeadsSoundSystem.audioContext.out.gain = (exp(6.908*volume)/1000).toFloat()
+        MiniAudioSoundSystem.volume = volume
     }
 
     fun resetAutosaveTimer() {

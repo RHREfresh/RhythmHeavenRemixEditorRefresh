@@ -81,5 +81,6 @@ PATH="build_linux/bin:$PATH" PKG_CONFIG_PATH="build_linux/ffmpeg_build/lib/pkgco
     --enable-filter=aloop \
     --enable-filter=volume \
     --enable-filter=afade \
-    --enable-filter=asendcmd \
-# PATH="build_linux/bin:$PATH" make -j6
+    --enable-filter=asendcmd
+ PATH="build_linux/bin:$PATH" make -j6
+mv ffmpeg ffmpeg_linux_x64

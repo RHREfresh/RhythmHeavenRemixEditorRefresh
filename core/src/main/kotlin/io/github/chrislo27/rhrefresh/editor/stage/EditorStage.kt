@@ -35,6 +35,7 @@ import io.github.chrislo27.rhrefresh.sfxdb.Series
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.Datamodel
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.Cue
 import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.track.PlayState
 import io.github.chrislo27.toolboks.Toolboks
 import io.github.chrislo27.toolboks.i18n.Localization
@@ -1481,8 +1482,8 @@ class EditorStage(parent: UIElement<EditorScreen>?,
                 this.visible = false
                 this.percentage = main.preferences.getFloat(PreferenceKeys.SETTINGS_AUDIO_VOLUME, 1f)
                 this.onPercentageChange = {
-                    Toolboks.LOGGER.info("Gain set to "+ exp(6.908*it)/1000)
-                    BeadsSoundSystem.audioContext.out.gain = (exp(6.908*it)/1000).toFloat()
+                    Toolboks.LOGGER.info("Volume set to $it")
+                    MiniAudioSoundSystem.volume = it
                     main.preferences.putFloat(PreferenceKeys.SETTINGS_AUDIO_VOLUME, it)
                     volumeButton.currentVolume = it
                 }

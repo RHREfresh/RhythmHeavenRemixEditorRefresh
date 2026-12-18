@@ -1,6 +1,5 @@
 package io.github.chrislo27.rhrefresh.soundsystem
 
-import com.badlogic.gdx.files.FileHandle
 import io.github.chrislo27.rhrefresh.PreferenceKeys
 import io.github.chrislo27.rhrefresh.RHREfresh
 import io.github.chrislo27.rhrefresh.entity.model.MultipartEntity
@@ -233,7 +232,6 @@ object FFmpeg {
      */
     fun getCurrentTime(line: String): Float{
         if(line.contains("time=")) {
-            Toolboks.LOGGER.info(line)
             val timeStart = line.indexOf("time=")
             val timeEnd = line.indexOf(' ', timeStart)
             val timeString = line.substring(timeStart + 5, timeEnd)
@@ -259,7 +257,6 @@ object FFmpeg {
     data class FFmpegCueEntity(val cue: CueEntity){
         val filterList: MutableList<String> = mutableListOf()
         var delay: Float = -1f
-        var endDelay: Float = -1f
         var audio: Audio = Audio("UNUSED")
     }
 
@@ -354,33 +351,44 @@ object FFmpeg {
                         }
                     }
                     entity.delay = (remix.tempos.beatsToSeconds(entity.cue.bounds.x)*1000) - (entity.cue.datamodel.earliness*1000)
+                    currentCueStack.add(entity)
                     filterAmount ++
                     if(entity.cue.datamodel.introSoundCue != null){
                         val startEntity = FFmpegCueEntity(entity.cue)
                         generateExportSingleCueFilter(startEntity, entity.cue.datamodel.introSoundCue, soundList, remix)
+                        val audio = Audio(entity.cue.datamodel.introSoundCue!!.id)
+                        startEntity.audio = audio
                         currentCueStack.add(startEntity)
                         filterAmount += startEntity.filterList.size+1
                     }
                     if(entity.cue.datamodel.endingSoundCue != null){
                         val endEntity = FFmpegCueEntity(entity.cue)
                         generateExportSingleCueFilter(endEntity, entity.cue.datamodel.endingSoundCue, soundList, remix, true)
+                        val audio = Audio(entity.cue.datamodel.endingSoundCue!!.id)
+                        endEntity.audio = audio
                         currentCueStack.add(endEntity)
                         filterAmount += endEntity.filterList.size+1
                     }
                 } else{
                     generateExportSingleCueFilter(entity, soundList, remix)
+                    val audio = Audio(entity.cue.datamodel.id)
+                    entity.audio = audio
                     currentCueStack.add(entity)
                     // We're adding one to account for the delay/trim filter, who isn't in the filter list
                     filterAmount += entity.filterList.size+1
                     if(entity.cue.datamodel.introSoundCue != null){
                         val startEntity = FFmpegCueEntity(entity.cue)
                         generateExportSingleCueFilter(startEntity, entity.cue.datamodel.introSoundCue, soundList, remix)
+                        val audio = Audio(entity.cue.datamodel.introSoundCue!!.id)
+                        startEntity.audio = audio
                         currentCueStack.add(startEntity)
                         filterAmount += startEntity.filterList.size+1
                     }
                     if(entity.cue.datamodel.endingSoundCue != null){
                         val endEntity = FFmpegCueEntity(entity.cue)
                         generateExportSingleCueFilter(endEntity, entity.cue.datamodel.endingSoundCue, soundList, remix, true)
+                        val audio = Audio(entity.cue.datamodel.endingSoundCue!!.id)
+                        endEntity.audio = audio
                         currentCueStack.add(endEntity)
                         filterAmount += endEntity.filterList.size+1
                     }
@@ -403,7 +411,7 @@ object FFmpeg {
         return remixParts
     }
 
-    fun createFinalRemixExecutor(remix: Remix, file: File, startSeconds: Float, endSeconds: Float, samplerate: Int, remixParts: List<RemixPartFile>): ProcessWrapper{
+    fun createFinalRemixExecutor(remix: Remix, file: File, startSeconds: Float, endSeconds: Float, samplerate: Int, encoder: String, remixParts: List<RemixPartFile>): ProcessWrapper{
         val ffmpegExecutor = createProcessLocator().createExecutor()
         var complexFilter = ""
         ffmpegExecutor.addArgument("-y")
@@ -479,6 +487,8 @@ object FFmpeg {
 
         ffmpegExecutor.addArgument("-filter_complex")
         ffmpegExecutor.addArgument(complexFilter)
+        ffmpegExecutor.addArgument("-c:a")
+        ffmpegExecutor.addArgument(encoder)
         ffmpegExecutor.addArgument(file.absolutePath)
 
         return ffmpegExecutor
@@ -498,14 +508,11 @@ object FFmpeg {
         ffmpegExecutor.addArgument("-y")
         ffmpegExecutor.addArgument("-hide_banner")
 
-        // First we figure out the earliest entity
-        // That way we can skip the silence generation
-
         val cueList: MutableList<Cue> = mutableListOf()
         var audioList: MutableList<Audio> = mutableListOf()
         //First, we map the sounds
         for(entity in remixPart.cues){
-            if(entity.audio.soundId != "UNUSED"){
+            if(entity.audio.replacementFile.isNotEmpty()){
                 audioList.add(entity.audio)
                 ffmpegExecutor.addArgument("-i")
                 ffmpegExecutor.addArgument(entity.audio.replacementFile)
@@ -519,10 +526,10 @@ object FFmpeg {
         var sfxNumber = 0
         //Next, we build the filter!
         for(entity in remixPart.cues){
-            if(entity.audio.soundId != "UNUSED"){
-                complexFilter +="[${findSoundIndex(audioList, entity.audio.replacementFile)}]"
+            if(entity.audio.replacementFile.isNotEmpty()){
+                complexFilter +="[${findSoundIndex(audioList, entity.audio.replacementFile, true)}]"
             } else{
-                complexFilter +="[${findSoundIndex(audioList, entity.cue.datamodel)}]"
+                complexFilter +="[${findSoundIndex(audioList, entity.audio.soundId, false)}]"
             }
             if(entity.filterList.isNotEmpty()){
                 complexFilter += entity.filterList.joinToString(",")+","
@@ -535,34 +542,36 @@ object FFmpeg {
             }
             complexFilter += "[sfx$sfxNumber];"
             sfxNumber++
-            if(entity.cue.datamodel.introSoundCue != null){
-                complexFilter +="[${findSoundIndex(audioList, entity.cue.datamodel.introSoundCue!!)}]"
-                if(entity.filterList.isNotEmpty()){
-                    complexFilter += entity.filterList.joinToString(",")+","
-                }
-                val position = entity.delay-remixPart.earliestCue
-                if(position < 0){
-                    complexFilter +="atrim=start=${(position/1000)*-1}"
-                } else{
-                    complexFilter +="adelay=delays=$position:all=1"
-                }
-                complexFilter += "[sfx$sfxNumber];"
-                sfxNumber++
-            }
-            if(entity.cue.datamodel.endingSoundCue != null){
-                complexFilter +="[${findSoundIndex(audioList, entity.cue.datamodel.endingSoundCue!!)}]"
-                if(entity.filterList.isNotEmpty()){
-                    complexFilter += entity.filterList.joinToString(",")+","
-                }
-                val position = entity.endDelay-remixPart.earliestCue
-                if(position < 0){
-                    complexFilter +="atrim=start=${(position/1000)*-1}"
-                } else{
-                    complexFilter +="adelay=delays=$position:all=1"
-                }
-                complexFilter += "[sfx$sfxNumber];"
-                sfxNumber++
-            }
+
+//            if(entity.cue.datamodel.introSoundCue != null){
+//                complexFilter +="[${findSoundIndex(audioList, entity.cue.datamodel.introSoundCue!!)}]"
+//                if(entity.filterList.isNotEmpty()){
+//                    complexFilter += entity.filterList.joinToString(",")+","
+//                }
+//                val position = entity.delay-remixPart.earliestCue
+//                if(position < 0){
+//                    complexFilter +="atrim=start=${(position/1000)*-1}"
+//                } else{
+//                    complexFilter +="adelay=delays=$position:all=1"
+//                }
+//                complexFilter += "[sfx$sfxNumber];"
+//                sfxNumber++
+//            }
+//
+//            if(entity.cue.datamodel.endingSoundCue != null){
+//                complexFilter +="[${findSoundIndex(audioList, entity.cue.datamodel.endingSoundCue!!)}]"
+//                if(entity.filterList.isNotEmpty()){
+//                    complexFilter += entity.filterList.joinToString(",")+","
+//                }
+//                val position = entity.endDelay-remixPart.earliestCue
+//                if(position < 0){
+//                    complexFilter +="atrim=start=${(position/1000)*-1}"
+//                } else{
+//                    complexFilter +="adelay=delays=$position:all=1"
+//                }
+//                complexFilter += "[sfx$sfxNumber];"
+//                sfxNumber++
+//            }
         }
 
         for(i in 0..<sfxNumber){
@@ -696,11 +705,7 @@ object FFmpeg {
             entity.filterList+= "volume=${entity.cue.volume}"
         }
 
-        if(!isEndingSound){
             entity.delay = position
-        } else{
-            entity.endDelay = position
-        }
     }
 
     private fun findSoundIndex(soundList: List<Audio>, cue: Cue): Int{
@@ -711,10 +716,19 @@ object FFmpeg {
         }
         return -1
     }
-    private fun findSoundIndex(soundList: List<Audio>, audioFile: String): Int{
-        for((i, element) in soundList.withIndex()){
-            if(element.replacementFile == audioFile){
-                return i
+    private fun findSoundIndex(soundList: List<Audio>, id: String, replaceFile: Boolean): Int{
+        // This is so disgusting honestly
+        if (replaceFile) {
+            for((i, element) in soundList.withIndex()){
+                if(element.replacementFile == id){
+                    return i
+                }
+            }
+        } else {
+            for((i, element) in soundList.withIndex()){
+                if(element.soundId == id){
+                    return i
+                }
             }
         }
         return -1
