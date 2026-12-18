@@ -225,6 +225,7 @@ class MusicSelectScreen(main: RHREfreshApplication)
             if (tempoChange.value.immutable) {
                 globalTempoChangeId = tempoChange.key as Float
                 tempoField.text = tempoChange.value.bpm.toString()
+                return
             }
         }
     }
