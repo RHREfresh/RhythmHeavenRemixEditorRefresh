@@ -13,6 +13,7 @@ import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.CuePointer
 import io.github.chrislo27.rhrefresh.track.PlaybackCompletion
 import io.github.chrislo27.rhrefresh.track.Remix
 import io.github.chrislo27.toolboks.util.gdxutils.drawRect
+import io.github.chrislo27.toolboks.util.gdxutils.fillRect
 import io.github.chrislo27.toolboks.util.gdxutils.intersects
 import kotlin.math.max
 import kotlin.math.min
@@ -167,17 +168,30 @@ abstract class MultipartEntity<out M>(remix: Remix, datamodel: M)
     override fun renderBeforeText(editor: Editor, batch: SpriteBatch) {
         super.renderBeforeText(editor, batch)
         if (shouldRenderInternal) {
-            val batchColor = batch.color
-            batch.setColor(batchColor.r, batchColor.g, batchColor.b, batchColor.a * 0.6f)
+            val batchColor = batch.color.cpy() // copy so it wont recursively change
+
             internal.forEach {
                 if (
                     !it.hideWhenInternal ||
                     editor.currentTool == Tool.MULTIPART_SPLIT
                     )
                 {
-                    batch.drawRect(it.bounds.x + lerpDifference.x, it.bounds.y + lerpDifference.y,
-                        it.bounds.width, it.bounds.height,
-                        editor.toScaleX(BORDER), editor.toScaleY(BORDER))
+                    batch.setColor(batchColor.r, batchColor.g, batchColor.b, batchColor.a * 0.15f)
+                    batch.fillRect(
+                        it.bounds.x + lerpDifference.x,
+                        it.bounds.y + lerpDifference.y,
+                        it.bounds.width,
+                        it.bounds.height
+                    )
+                    batch.setColor(batchColor.r, batchColor.g, batchColor.b, batchColor.a * 0.6f)
+                    batch.drawRect(
+                        it.bounds.x + lerpDifference.x,
+                        it.bounds.y + lerpDifference.y,
+                        it.bounds.width,
+                        it.bounds.height,
+                        editor.toScaleX(BORDER),
+                        editor.toScaleY(BORDER)
+                    )
                 }
             }
         }
