@@ -29,7 +29,6 @@ import io.github.chrislo27.rhrefresh.sfxdb.SFXDatabase
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.Cue
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.special.Subtitle
 import io.github.chrislo27.rhrefresh.soundsystem.*
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
 import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSound
 import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.track.timesignature.TimeSignature
@@ -712,17 +711,16 @@ open class Remix(val main: RHREfreshApplication)
         playStateListeners.forEach { it.invoke(old, new) }
         when (new) {
             PlayState.STOPPED -> {
-                AssetRegistry.stopAllSounds()
+//                AssetRegistry.stopAllSounds()
                 music?.music?.pause()
-                BeadsSoundSystem.stop()
                 MiniAudioSoundSystem.stopAll()
                 currentSubtitles.clear()
                 currentShakeEntities.clear()
             }
             PlayState.PAUSED -> {
                 AssetRegistry.pauseAllSounds()
+                MiniAudioSoundSystem.pauseAll()
                 music?.music?.pause()
-                BeadsSoundSystem.pause()
             }
             PlayState.PLAYING -> {
                 lastMusicPosition = -1f
@@ -748,7 +746,6 @@ open class Remix(val main: RHREfreshApplication)
                     currentSubtitles.clear()
                     currentShakeEntities.clear()
                 }
-                BeadsSoundSystem.resume()
                 if (music != null) {
                     if (seconds >= musicStartSec) {
                         music.music.play()

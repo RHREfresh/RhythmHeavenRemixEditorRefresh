@@ -5,22 +5,20 @@ import com.badlogic.gdx.Preferences
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.utils.Align
+import games.rednblack.miniaudio.MADeviceInfo
 import io.github.chrislo27.rhrefresh.PreferenceKeys
 import io.github.chrislo27.rhrefresh.RHREfreshApplication
 import io.github.chrislo27.rhrefresh.VersionHistory
 import io.github.chrislo27.rhrefresh.editor.DefaultMidiNotes
 import io.github.chrislo27.rhrefresh.editor.Editor
 import io.github.chrislo27.rhrefresh.editor.view.ViewType
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsAudio
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSound
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSound
 import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.stage.TrueCheckbox
 import io.github.chrislo27.toolboks.Toolboks
 import io.github.chrislo27.toolboks.i18n.Localization
 import io.github.chrislo27.toolboks.ui.*
 import io.github.chrislo27.toolboks.version.Version
-import javax.sound.sampled.Mixer
 import kotlin.math.exp
 
 
@@ -37,8 +35,8 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
     val volume: ImageLabel<InfoScreen>
     val volumeArrow: MovingArrow<InfoScreen>
 
-    private var testSoundAudio: BeadsAudio? = null
-    private var currentTestSound: BeadsSound? = null
+    private var testSoundAudio: MiniAudioSound? = null
+    private var currentTestSound: MiniAudioSound? = null
 
     init {
         val palette = infoScreen.stage.palette
@@ -243,11 +241,11 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                 screenWidth = buttonWidth,
                 screenHeight = buttonHeight)
         }
-        
-        // Sound mixer settings
+
+        // Sound device settings
         settings.elements += TextLabel(palette, settings, settings).apply {
             this.isLocalizationKey = true
-            this.text = "screen.info.mixerSettings"
+            this.text = "screen.info.deviceSettings"
             this.textWrapping = false
             this.fontScaleMultiplier = 0.9f
             this.location.set(screenX = 1f - (padding + buttonWidth * 0.917f),
@@ -258,7 +256,7 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
         settings.elements += TextLabel(palette, settings, settings).apply {
             this.isLocalizationKey = false
             this.text = "\uE152"
-            this.tooltipText = "screen.info.mixerSettings.tooltip"
+            this.tooltipText = "screen.info.deviceSettings.tooltip"
             this.tooltipTextIsLocalizationKey = true
             this.textWrapping = false
             this.location.set(screenX = 1f - (padding + buttonWidth * 0.083f),
@@ -266,7 +264,7 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                               screenWidth = buttonWidth * 0.083f,
                               screenHeight = buttonHeight)
         }
-        val mixerSettingsLabel = TextLabel(palette, this, this.stage).apply {
+        val deviceSettingsLabel = TextLabel(palette, this, this.stage).apply {
             this.isLocalizationKey = false
             this.text = "MIXER INFO NAME"
             this.textWrapping = false
@@ -279,8 +277,8 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                               screenHeight = buttonHeight)
             this.background = true
         }
-        settings.elements += mixerSettingsLabel
-        val prevMixerButton = Button(palette, settings, settings).apply { 
+        settings.elements += deviceSettingsLabel
+        val prevDeviceButton = Button(palette, settings, settings).apply {
             addLabel(TextLabel(palette, this, this.stage).apply {
                 this.isLocalizationKey = false
                 this.text = "\uE149"
@@ -290,11 +288,11 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                               screenY = padding * 6 + buttonHeight * 5,
                               screenWidth = buttonWidth * 0.075f,
                               screenHeight = buttonHeight)
-            this.tooltipText = "screen.info.mixerSettings.prev"
+            this.tooltipText = "screen.info.deviceSettings.prev"
             this.tooltipTextIsLocalizationKey = true
         }
-        settings.elements += prevMixerButton
-        val nextMixerButton = Button(palette, settings, settings).apply {
+        settings.elements += prevDeviceButton
+        val nextDeviceButton = Button(palette, settings, settings).apply {
             addLabel(TextLabel(palette, this, this.stage).apply {
                 this.isLocalizationKey = false
                 this.text = "\uE14A"
@@ -304,14 +302,14 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                               screenY = padding * 6 + buttonHeight * 5,
                               screenWidth = buttonWidth * 0.075f,
                               screenHeight = buttonHeight)
-            this.tooltipText = "screen.info.mixerSettings.next"
+            this.tooltipText = "screen.info.deviceSettings.next"
             this.tooltipTextIsLocalizationKey = true
         }
-        settings.elements += nextMixerButton
-        val resetMixerButton = Button(palette, settings, settings).apply {
+        settings.elements += nextDeviceButton
+        val resetDeviceButton = Button(palette, settings, settings).apply {
             addLabel(TextLabel(palette, this, this.stage).apply {
                 this.isLocalizationKey = true
-                this.text = "screen.info.mixerSettings.resetToDefault"
+                this.text = "screen.info.deviceSettings.resetToDefault"
                 this.textWrapping = false
                 this.fontScaleMultiplier = 0.75f
             })
@@ -319,14 +317,14 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                               screenY = padding * 5 + buttonHeight * 4,
                               screenWidth = buttonWidth * 0.65f,
                               screenHeight = buttonHeight)
-            this.tooltipText = "screen.info.mixerSettings.resetToDefault.tooltip"
+            this.tooltipText = "screen.info.deviceSettings.resetToDefault.tooltip"
             this.tooltipTextIsLocalizationKey = true
         }
-        settings.elements += resetMixerButton
-        val testMixerButton = Button(palette, settings, settings).apply {
+        settings.elements += resetDeviceButton
+        val testDeviceButton = Button(palette, settings, settings).apply {
             addLabel(TextLabel(palette, this, this.stage).apply {
                 this.isLocalizationKey = true
-                this.text = "screen.info.mixerSettings.test"
+                this.text = "screen.info.deviceSettings.test"
                 this.textWrapping = false
                 this.fontScaleMultiplier = 0.75f
             })
@@ -334,10 +332,10 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                               screenY = padding * 5 + buttonHeight * 4,
                               screenWidth = buttonWidth * 0.325f,
                               screenHeight = buttonHeight)
-            this.tooltipText = "screen.info.mixerSettings.test.tooltip"
+            this.tooltipText = "screen.info.deviceSettings.test.tooltip"
             this.tooltipTextIsLocalizationKey = true
         }
-        settings.elements += testMixerButton
+        settings.elements += testDeviceButton
 
 
         // Volume settings
@@ -358,6 +356,7 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                 Toolboks.LOGGER.info("Gain set to "+ exp(6.908*it)/1000)
                 MiniAudioSoundSystem.volume = it
                 preferences.putFloat(PreferenceKeys.SETTINGS_AUDIO_VOLUME, it)
+                main.settings.persist()
                 didChangeSettings = true
             }
         }
@@ -373,78 +372,56 @@ class AudioSettingsStage(parent: UIElement<InfoScreen>?, camera: OrthographicCam
                 screenWidth = buttonWidth,
                 screenHeight = buttonHeight)
         }
-        
-        fun updateAudioMixerUI() {
-            val currentMixer = BeadsSoundSystem.currentMixer
-            val mixerInfo = currentMixer.mixerInfo
-            mixerSettingsLabel.text = mixerInfo.name
-            mixerSettingsLabel.tooltipText = "${mixerInfo.name}\n${mixerInfo.description}"
+
+        fun updateAudioDeviceUI() {
+            val currentDevice = MiniAudioSoundSystem.currentDevice
+            deviceSettingsLabel.text = currentDevice.name
+            deviceSettingsLabel.tooltipText = "${currentDevice.name}"
         }
-        fun playTestSoundToMixer() {
-            if (testSoundAudio == null) {
-                testSoundAudio = BeadsSoundSystem.newAudio(Gdx.files.internal("sound/mixer_test_sfx.ogg"))
-            }
-            val audio = testSoundAudio
-            if (audio != null && currentTestSound == null) {
-                currentTestSound = BeadsSound(audio)
-            }
-//            currentTestSound?.play(false, 1f, 1f, 1f, 0.0)
+        fun playTestSoundToDevice() {
+            MiniAudioSoundSystem.playInternalSound(Gdx.files.internal("sound/device_test_sfx.ogg"))
         }
-        fun changeToMixer(mixer: Mixer) {
-            val oldMixer = BeadsSoundSystem.currentMixer
-            if (mixer !== oldMixer) {
-                Toolboks.LOGGER.info("Changing mixer to ${mixer.mixerInfo}")
+        fun changeToDevice(device: MADeviceInfo) {
+            val oldDevice = MiniAudioSoundSystem.currentDevice
+            if (device !== oldDevice) {
+                Toolboks.LOGGER.info("Changing device to ${device.name}")
                 val c = currentTestSound
                 if (c != null) {
                     c.dispose()
                     currentTestSound = null
                 }
-                
-                BeadsSoundSystem.regenerateAudioContexts(mixer) // !!
 
-                preferences.putString(PreferenceKeys.SETTINGS_AUDIO_MIXER, mixer.mixerInfo.name)
+                MiniAudioSoundSystem.changeDevice(device)
+
+                preferences.putString(PreferenceKeys.SETTINGS_AUDIO_MIXER, device.name)
+                main.settings.persist()
                 didChangeSettings = true
-                
+
                 Gdx.app.postRunnable {
-                    updateAudioMixerUI()
+                    updateAudioDeviceUI()
                 }
             }
         }
-        prevMixerButton.leftClickAction = { _, _ ->
-            val mixers = BeadsSoundSystem.supportedMixers
-            var i = mixers.indexOf(BeadsSoundSystem.currentMixer)
+        prevDeviceButton.leftClickAction = { _, _ ->
+            val devices = MiniAudioSoundSystem.availableDevices
+            var i = devices.indexOf(MiniAudioSoundSystem.currentDevice)
             i--
-            if (i < 0) i = mixers.size - 1
-            changeToMixer(mixers[i])
+            if (i < 0) i = devices.size - 1
+            changeToDevice(devices[i]!!)
         }
-        nextMixerButton.leftClickAction = { _, _ ->
-            val mixers = BeadsSoundSystem.supportedMixers
-            var i = mixers.indexOf(BeadsSoundSystem.currentMixer)
+        nextDeviceButton.leftClickAction = { _, _ ->
+            val devices = MiniAudioSoundSystem.availableDevices
+            var i = devices.indexOf(MiniAudioSoundSystem.currentDevice)
             i++
-            if (i >= mixers.size) i = 0
-            changeToMixer(mixers[i])
+            if (i >= devices.size) i = 0
+            changeToDevice(devices[i]!!)
         }
-        testMixerButton.leftClickAction = { _, _ ->
-            playTestSoundToMixer()
+        testDeviceButton.leftClickAction = { _, _ ->
+            playTestSoundToDevice()
         }
-        resetMixerButton.leftClickAction = { _, _ ->
-            changeToMixer(BeadsSoundSystem.getDefaultMixer())
+        resetDeviceButton.leftClickAction = { _, _ ->
+            changeToDevice(MiniAudioSoundSystem.defaultDevice)
         }
-        updateAudioMixerUI()
+        updateAudioDeviceUI()
     }
-    
-    fun show() {
-        BeadsSoundSystem.isRealtime = true
-        BeadsSoundSystem.stop()
-        BeadsSoundSystem.resume()
-    }
-    
-    fun hide() {
-        currentTestSound?.dispose()
-        currentTestSound = null
-        testSoundAudio = null
-        BeadsSoundSystem.stop()
-        BeadsSoundSystem.resume()
-    }
-
 }

@@ -5,7 +5,7 @@ PATH="build_linux/bin:$PATH" PKG_CONFIG_PATH="build_linux/ffmpeg_build/lib/pkgco
   --prefix="build_linux/ffmpeg_build" \
   --pkg-config-flags="--static" \
   --extra-cflags="-Ibuild_linux/ffmpeg_build/include" \
-  --extra-ldflags="-Lbuild_linux/ffmpeg_build/lib" \
+  --extra-ldflags="-Lbuild_linux/ffmpeg_build/lib -static" \
   --extra-libs="-lpthread -lm" \
   --ld="g++" \
   --bindir="build_linux/bin" \

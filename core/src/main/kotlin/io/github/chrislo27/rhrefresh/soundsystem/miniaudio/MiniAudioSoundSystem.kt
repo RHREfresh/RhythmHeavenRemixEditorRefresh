@@ -2,23 +2,22 @@ package io.github.chrislo27.rhrefresh.soundsystem.miniaudio
 
 import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.math.MathUtils
+import games.rednblack.miniaudio.MADeviceInfo
 import games.rednblack.miniaudio.MASound
+import games.rednblack.miniaudio.MAVisualizerListener
 import games.rednblack.miniaudio.MiniAudio
-import games.rednblack.miniaudio.config.MAContextConfiguration
-import games.rednblack.miniaudio.config.MAEngineConfiguration
-import games.rednblack.miniaudio.config.MASoundConfiguration
+import games.rednblack.miniaudio.gdxaudio.GdxMiniAudio
+import games.rednblack.miniaudio.mix.MAVisualizerNode
 import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
 import kotlin.math.exp
+
 
 object MiniAudioSoundSystem{
 
-    var miniAudio: MiniAudio
-    init{
-        val config = MAEngineConfiguration()
-//        config.sampleRate = 32000
-        miniAudio = MiniAudio(MAContextConfiguration(), config)
-    }
+    val miniAudio: MiniAudio = MiniAudio()
+
+    val availableDevices: Array<MADeviceInfo?> = miniAudio.availableDevices.filter { device -> !device.isCapture }.toTypedArray()
+    val defaultDevice = miniAudio.availableDevices.filter { device -> !device.isCapture && device.isDefault }[0]
 
     val samplerate: Int
         get(){
@@ -31,10 +30,25 @@ object MiniAudioSoundSystem{
             field = correctedVolume
         }
 
+    val visualizerNode = MAVisualizerNode(miniAudio)
+    var currentSamples: FloatArray? = null
+
+    var currentDevice: MADeviceInfo = defaultDevice
+
     val addressList: MutableList<Long> = mutableListOf()
+
+    init{
+        visualizerNode.listener = MAVisualizerListener { pcmData, totalSamples, channels -> currentSamples = pcmData }
+        miniAudio.attachToEngineOutput(visualizerNode, 0)
+    }
 
     private fun frameToMs(frame: Int, samplerate: Int, channelCount: Int): Float{
         return (frame/channelCount).div(samplerate.toFloat())
+    }
+
+    fun changeDevice(device: MADeviceInfo){
+        currentDevice = device
+        miniAudio.changeDevice(device, null)
     }
 
     fun newMusic(handle: FileHandle): MiniAudioMusic {
@@ -52,6 +66,7 @@ object MiniAudioSoundSystem{
             -1f
         }
         val music = MiniAudioMusic(miniAudio.createSound(handle.file().absolutePath), musicStartFrames)
+        visualizerNode.attachToThisNode(music.audio,0)
         return music
     }
 
@@ -66,16 +81,31 @@ object MiniAudioSoundSystem{
         }
     }
 
+    fun pauseAll(){
+        for(address in addressList){
+            miniAudio.pauseSound(address)
+        }
+    }
+
     fun newSound(handle: FileHandle): MASound {
         val newSound = miniAudio.createSound(handle.file().absolutePath)
+        visualizerNode.attachToThisNode(newSound,0)
         addressList.add(newSound.address)
         return newSound
     }
 
     fun duplicateAudio(maSound: MASound): MiniAudioSound {
         val newSound = MiniAudioSound(miniAudio.cloneSound(maSound))
+        visualizerNode.attachToThisNode(newSound.audio,0)
         addressList.add(newSound.audio.address)
         return newSound
+    }
+
+    // This is stupid oh my GOD
+    fun playInternalSound(handle: FileHandle){
+        val gdxMiniAudio = GdxMiniAudio(miniAudio)
+        val sound = gdxMiniAudio.newSound(handle)
+        sound.play()
     }
 
     fun dispose(){

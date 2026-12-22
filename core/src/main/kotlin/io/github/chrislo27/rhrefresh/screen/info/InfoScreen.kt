@@ -14,7 +14,6 @@ import io.github.chrislo27.rhrefresh.RHREfreshApplication
 import io.github.chrislo27.rhrefresh.analytics.AnalyticsHandler
 import io.github.chrislo27.rhrefresh.editor.Editor
 import io.github.chrislo27.rhrefresh.screen.*
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
 import io.github.chrislo27.rhrefresh.stage.GenericStage
 import io.github.chrislo27.toolboks.Toolboks
 import io.github.chrislo27.toolboks.ToolboksScreen
@@ -271,24 +270,21 @@ class InfoScreen(main: RHREfreshApplication)
     override fun show() {
         super.show()
         infoStage.show()
-        audioSettingsStage.show()
         programSettingsStage.show()
     }
 
     override fun hide() {
         super.hide()
 
-        audioSettingsStage.hide()
-
         // Analytics
         if (programSettingsStage.didChangeSettings) {
             val map: Map<String, *> = preferences.get()
-            AnalyticsHandler.track("Exit Info and Settings",
-                                   mapOf(
-                                           "settings" to PreferenceKeys.allSettingsKeys.associate {
-                                               it.replace("settings_", "") to (map[it] ?: "null")
-                                           } + mapOf("background" to map[PreferenceKeys.BACKGROUND], "defaultMixer" to BeadsSoundSystem.getDefaultMixer().mixerInfo.name)
-                                        ))
+//            AnalyticsHandler.track("Exit Info and Settings",
+//                                   mapOf(
+//                                           "settings" to PreferenceKeys.allSettingsKeys.associate {
+//                                               it.replace("settings_", "") to (map[it] ?: "null")
+//                                           } + mapOf("background" to map[PreferenceKeys.BACKGROUND], "defaultMixer" to BeadsSoundSystem.getDefaultMixer().mixerInfo.name)
+//                                        ))
         }
         programSettingsStage.didChangeSettings = false
     }

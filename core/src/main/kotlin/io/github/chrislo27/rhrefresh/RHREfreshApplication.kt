@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator
 import com.badlogic.gdx.math.Matrix4
 import com.badlogic.gdx.utils.Align
+import games.rednblack.miniaudio.MADeviceInfo
 import io.github.chrislo27.rhrefresh.PreferenceKeys.LANGUAGE
 import io.github.chrislo27.rhrefresh.analytics.AnalyticsHandler
 import io.github.chrislo27.rhrefresh.init.DefaultAssetLoader
@@ -27,9 +28,9 @@ import io.github.chrislo27.rhrefresh.screen.info.InfoScreen
 import io.github.chrislo27.rhrefresh.screen.info.ProgramSettingsStage
 import io.github.chrislo27.rhrefresh.sfxdb.GameMetadata
 import io.github.chrislo27.rhrefresh.sfxdb.SFXDatabase
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
 import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
 import io.github.chrislo27.rhrefresh.soundsystem.SoundCache
+import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.stage.GenericStage
 import io.github.chrislo27.rhrefresh.stage.LoadingIcon
 import io.github.chrislo27.rhrefresh.stage.bg.Background
@@ -312,10 +313,10 @@ class RHREfreshApplication(logger: Logger, logToFile: File?)
         Toolboks.LOGGER.info("Set loading icon pref")
         Semitones.pitchStyle = Semitones.PitchStyle.VALUES.find { it.name == preferences.getString(PreferenceKeys.ADVOPT_PITCH_STYLE, "") } ?: Semitones.pitchStyle
         Toolboks.LOGGER.info("Loaded semitones pitch style from prefs")
-        val mixerName = preferences.getString(PreferenceKeys.SETTINGS_AUDIO_MIXER, "")
-        val mixer: Mixer? = BeadsSoundSystem.supportedMixers.firstOrNull { it.mixerInfo.name == mixerName }
-        BeadsSoundSystem.regenerateAudioContexts(mixer ?: BeadsSoundSystem.getDefaultMixer())
-        Toolboks.LOGGER.info("Loaded audio mixer from prefs: name=$mixerName, mixer found?=${mixer != null}")
+        val deviceName = preferences.getString(PreferenceKeys.SETTINGS_AUDIO_MIXER, "")
+        val device: MADeviceInfo? = MiniAudioSoundSystem.availableDevices.firstOrNull { it!!.name == deviceName}
+        if(device != null) MiniAudioSoundSystem.changeDevice(device);
+        Toolboks.LOGGER.info("Loaded audio mixer from prefs: name=$deviceName, mixer found?=${device != null}")
         Toolboks.LOGGER.info("Loaded audio volume from prefs")
         Toolboks.LOGGER.info("Loaded persistent data from preferences")
         
@@ -568,7 +569,7 @@ class RHREfreshApplication(logger: Logger, logToFile: File?)
         ThumbnailFetcher.dispose()
         persistWindowSettings()
         RHREfresh.tmpMusic.emptyDirectory()
-        BeadsSoundSystem.dispose()
+        MiniAudioSoundSystem.dispose()
         AnalyticsHandler.track("Close Program",
                                mapOf("durationSeconds" to ((System.currentTimeMillis() - startTimeMillis) / 1000L)))
         AnalyticsHandler.dispose()

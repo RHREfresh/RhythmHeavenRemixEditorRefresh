@@ -20,7 +20,6 @@ import io.github.chrislo27.rhrefresh.screen.ExportRemixScreen.ExportFileType.MP3
 import io.github.chrislo27.rhrefresh.sfxdb.SFXDatabase
 import io.github.chrislo27.rhrefresh.sfxdb.Series
 import io.github.chrislo27.rhrefresh.sfxdb.datamodel.impl.Cue
-import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
 import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
 import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem
 import io.github.chrislo27.rhrefresh.stage.GenericStage
@@ -487,7 +486,6 @@ class ExportRemixScreen(main: RHREfreshApplication)
     
     override fun hide() {
         super.hide()
-        BeadsSoundSystem.stop()
         folderButton.visible = false
         folderFile = null
     }
