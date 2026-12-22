@@ -22,7 +22,7 @@ import io.github.chrislo27.toolboks.ui.Stage
 import io.github.chrislo27.toolboks.ui.UIElement
 import io.github.chrislo27.toolboks.ui.UIPalette
 import io.github.chrislo27.toolboks.util.gdxutils.*
-import kotlin.math.min
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 
@@ -53,8 +53,12 @@ class Minimap(val editor: Editor, palette: UIPalette, parent: UIElement<EditorSc
     }
 
     override fun render(screen: EditorScreen, batch: SpriteBatch, shapeRenderer: ShapeRenderer) {
-        val furthest: Entity? = remix.entities.maxByOrNull { it.bounds.x + it.bounds.width }
-        val maxX: Float = if (furthest == null) editor.camera.viewportWidth else min((furthest.bounds.x + furthest.bounds.width).coerceAtLeast(0f), remix.duration)
+        val furthest = (remix.entities.maxOfOrNull { it.bounds.x + it.bounds.width } ?: 0f)
+        val maxX: Float = max(
+            furthest,                           // Either furthest entity
+            remix.musicDurationBeats).coerceIn( // or the length of the song
+            editor.camera.viewportWidth,            // At minimum, width of the viewport
+            remix.duration)                         // At maximum, end of remix
 
         shapeRenderer.prepareStencilMask(batch) {
             Gdx.gl.glClear(GL20.GL_DEPTH_BUFFER_BIT)
