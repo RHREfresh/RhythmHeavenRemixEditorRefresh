@@ -8,6 +8,8 @@ import games.rednblack.miniaudio.config.MAContextConfiguration
 import games.rednblack.miniaudio.config.MAEngineConfiguration
 import games.rednblack.miniaudio.config.MASoundConfiguration
 import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
+import io.github.chrislo27.rhrefresh.soundsystem.beads.BeadsSoundSystem
+import kotlin.math.exp
 
 object MiniAudioSoundSystem{
 
@@ -23,9 +25,10 @@ object MiniAudioSoundSystem{
             return miniAudio.sampleRate
         }
     var volume: Float = 1f
-        set(newVolume: Float){
-            miniAudio.setMasterVolume(newVolume)
-            field = newVolume
+        set(newVolume){
+            val correctedVolume = (exp(6.908*newVolume)/1000).toFloat()
+            miniAudio.setMasterVolume(correctedVolume)
+            field = correctedVolume
         }
 
     val addressList: MutableList<Long> = mutableListOf()
@@ -65,16 +68,6 @@ object MiniAudioSoundSystem{
 
     fun newSound(handle: FileHandle): MASound {
         val newSound = miniAudio.createSound(handle.file().absolutePath)
-        addressList.add(newSound.address)
-        return newSound
-    }
-
-    fun newSoundWithLooping(handle: FileHandle, loopStart: Float, loopEnd: Float): MASound {
-        val soundConfig = MASoundConfiguration()
-        val soundInfo = FFmpeg.createMultimediaObject(handle.file()).info.audio
-        soundConfig.loopPointBegInPCMFrames = (soundInfo.samplingRate * loopStart).toLong()
-        soundConfig.loopPointEndInPCMFrames = (soundInfo.samplingRate * loopEnd).toLong()
-        val newSound = miniAudio.createSound(handle.file().absolutePath,soundConfig)
         addressList.add(newSound.address)
         return newSound
     }
