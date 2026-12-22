@@ -638,6 +638,15 @@ open class Remix(val main: RHREfreshApplication)
             field?.dispose()
             field = value
         }
+    val musicDurationSeconds: Float
+        get() {
+            val sample = music?.music?.audio?.sample ?: return 0f
+            return sample.numFrames / sample.sampleRate
+        }
+    val musicDurationBeats: Float
+        get() {
+            return tempos.secondsToBeats(musicDurationSeconds + musicStartSec)
+        }
     private var lastMusicPosition: Float = -1f
     var metronome: Boolean = false
         set(value) {

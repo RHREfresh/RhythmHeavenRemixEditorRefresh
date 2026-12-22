@@ -182,7 +182,7 @@ class TapalongStage(val editor: Editor, val palette: UIPalette, parent: EditorSt
             this.location.set(screenX = 0.675f + this.location.screenWidth + 0.0125f, screenY = 0.05f)
         }
         this.elements += Button(palette, this, this).apply {
-            leftClickAction = { _, _ ->
+            leftPressAction = { _, _ ->
                 tap()
             }
             addLabel(TextLabel(palette, this, this@TapalongStage).apply {

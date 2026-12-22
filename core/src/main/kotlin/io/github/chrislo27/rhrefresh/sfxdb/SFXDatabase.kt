@@ -799,7 +799,9 @@ object SFXDatabase : Disposable {
                 if ((game.name.contains("(Wii)") && game.series != Series.FEVER) ||
                         (game.name.contains("(DS)") && game.series != Series.DS) ||
                         (game.name.contains("(3DS)") && game.series != Series.MEGAMIX) ||
-                        (game.name.contains("(GBA)") && game.series != Series.TENGOKU)) {
+                        (game.name.contains("(GBA)") && game.series != Series.TENGOKU) ||
+                        (game.name.contains("(Switch)") && game.series != Series.GROOVE)) {
+
                     builder.append("Game ${game.id} has the name \"${game.name}\" but is in series ${game.series}\n")
                 }
 
@@ -808,6 +810,9 @@ object SFXDatabase : Disposable {
                 }
                 if (game.name.contains("(Megamix)")) {
                     builder.append("Game ${game.id} has (Megamix) in its name, should be (3DS): ${game.name}\n")
+                }
+                if (game.name.contains("(Groove)")) {
+                    builder.append("Game ${game.id} has (Groove) in its name, should be (Switch): ${game.name}\n")
                 }
             }
 
