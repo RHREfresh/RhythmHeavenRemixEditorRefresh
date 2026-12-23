@@ -18,7 +18,6 @@ import io.github.chrislo27.rhrefresh.theme.Theme
 import io.github.chrislo27.rhrefresh.track.Remix
 import io.github.chrislo27.rhrefresh.util.Semitones
 import io.github.chrislo27.toolboks.util.gdxutils.maxX
-import net.beadsproject.beads.ugens.SamplePlayer
 import java.util.concurrent.ThreadLocalRandom
 import kotlin.math.min
 
@@ -222,7 +221,7 @@ class CueEntity(remix: Remix, datamodel: Cue)
         val apparentRate = (pitch * rate)
         val loopParams = if (cue.loops){
             LoopParams(
-                SamplePlayer.LoopType.LOOP_FORWARDS,
+                LoopParams.LoopType.LOOP_FORWARDS,
                 (cue.loopStart*MiniAudioSoundSystem.samplerate).toLong(),
                 (cue.loopEnd*MiniAudioSoundSystem.samplerate).toLong()
             )

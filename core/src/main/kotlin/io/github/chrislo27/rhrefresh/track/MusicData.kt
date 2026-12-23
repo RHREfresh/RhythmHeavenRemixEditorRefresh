@@ -12,7 +12,6 @@ class MusicData(val handle: FileHandle, val remix: Remix)
     : Disposable {
 
     val music: MiniAudioMusic = MiniAudioSoundSystem.newMusic(handle)
-//    val music: BeadsMusic = BeadsSoundSystem.newMusic(handle)
     private val reader: InputStream = handle.read()
 
     override fun dispose() {

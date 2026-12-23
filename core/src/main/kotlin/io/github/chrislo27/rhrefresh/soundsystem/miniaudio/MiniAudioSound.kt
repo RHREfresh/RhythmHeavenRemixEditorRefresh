@@ -1,12 +1,7 @@
 package io.github.chrislo27.rhrefresh.soundsystem.miniaudio
 
 import games.rednblack.miniaudio.MASound
-import games.rednblack.miniaudio.loader.MASoundLoaderParameters
-import io.github.chrislo27.rhrefresh.soundsystem.FFmpeg
 import io.github.chrislo27.rhrefresh.soundsystem.LoopParams
-import io.github.chrislo27.rhrefresh.soundsystem.miniaudio.MiniAudioSoundSystem.miniAudio
-import net.beadsproject.beads.ugens.SamplePlayer
-import net.beadsproject.beads.ugens.Static
 
 class MiniAudioSound(val audio: MASound) {
 
@@ -22,7 +17,7 @@ class MiniAudioSound(val audio: MASound) {
 //        val clampedPosition = (position.coerceIn(-dur, dur))
 //        player.player.position = (if (clampedPosition < 0) (dur + clampedPosition) else clampedPosition) * 1000
         audio.seekTo(position)
-        if(loopParams.loopType != SamplePlayer.LoopType.NO_LOOP_FORWARDS){
+        if(loopParams.loopType != LoopParams.LoopType.NO_LOOP_FORWARDS){
             if(loopParams.endPoint != -1L){
                 audio.setLoopInPCMFrames(loopParams.startPoint, loopParams.endPoint)
             }
